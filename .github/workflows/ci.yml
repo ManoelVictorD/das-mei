@@ -22,7 +22,7 @@ jobs:
       - name: Node 20
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: npm
 
       - name: Instalar dependências
@@ -91,7 +91,7 @@ jobs:
 
       - name: Enviar SARIF do Trivy ao code scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec # v3
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
         with:
           sarif_file: trivy-results.sarif
 
@@ -110,7 +110,7 @@ jobs:
         run: semgrep scan --config auto --severity ERROR --error --sarif --sarif-output=semgrep.sarif --exclude node_modules --exclude dist --exclude package-lock.json --exclude coverage
       - name: Enviar SARIF do Semgrep ao code scanning
         if: always()
-        uses: github/codeql-action/upload-sarif@945b7d9e1ef2ede408e4a42d45f0579c33fc53ec # v3
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6 # v3.39.5
         with:
           sarif_file: semgrep.sarif
 
@@ -127,3 +127,22 @@ jobs:
         uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
         with:
           fail-on-severity: high
+
+  lockfile:
+    name: Verificar actions.lock
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Instalar gh actions-lock
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Verificar lockfile
+        run: gh actions-lock --verify
+        env:
+          GH_TOKEN: ${{ github.token }}
