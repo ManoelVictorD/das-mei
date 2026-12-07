@@ -8,8 +8,11 @@
 # commit, owner_id e repo_id abaixo foi conferido no endpoint
 # /repos/{owner}/{repo}/commits/{sha} (HTTP 200) e /repos/{owner}/{repo}.
 # Dependências transitivas verificadas lendo o action.yml/yaml de cada ação
-# no commit fixado. Usos transitivos por tag (ex.: @v4) são resolvidos
-# para o SHA via API e registrados como SHA, como faz o `gh actions-lock`.
+# no commit fixado. Cada pin distinto (SHA ou tag) tem sua própria
+# entrada em `dependencies:` — a aresta (`uses:`) é o pin como escrito
+# no action.yml (ex.: actions/upload-artifact@v4), e o grafo só é
+# completo se existir entrada para ele. A ação transitiva é travada
+# no commit atual da tag.
 # Validado localmente com
 # `gh actions-lock --verify-local` e no CI com `gh actions-lock --verify`.
 version: 'v0.0.3'
@@ -75,7 +78,7 @@ dependencies:
         owner_id: 44036562
         repo_id: 496012378
         uses:
-            - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
+            - 'actions/upload-artifact@v4'
     'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e':
         ref: 'v4.0.5'
         commit: 'sha1-d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
@@ -99,6 +102,11 @@ dependencies:
         commit: 'sha1-27d5ce7f107fe9357f9df03efb73ab90386fccae'
         owner_id: 44036562
         repo_id: 215566462
+    'actions/upload-artifact@v4':
+        ref: 'v4'
+        commit: 'sha1-ea165f8d65b6e75b540449e92b4886f43607fa02'
+        owner_id: 44036562
+        repo_id: 192625955
     'actions/cache@9255dc7a253b0ccc959486e2bca901246202afeb':
         ref: 'v5.0.1'
         commit: 'sha1-9255dc7a253b0ccc959486e2bca901246202afeb'
