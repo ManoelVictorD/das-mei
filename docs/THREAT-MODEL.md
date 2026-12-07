@@ -69,18 +69,28 @@ existe neste projeto.
 
 ## Riscos aceitos (registrados, não ignorados)
 
-1. **Juros aproximados (1% ao mês), não a Selic acumulada.** O valor oficial
+1. **OSSF Scorecard sem publicação no webapp do OSSF (A18, P2).** A 1ª
+   execução falhou com HTTP 400 do webapp: "workflow verification failed:
+   global perm is set to write: permission for security-events is set to
+   write". O workflow precisa de `security-events: write` para enviar o SARIF
+   ao code scanning — e o webapp rejeita publicar resultados de workflows com
+   essa permissão. Correção aplicada: `publish_results: false` no
+   `scorecard.yml`; o SARIF continua sendo enviado ao code scanning do GitHub
+   (onde a pontuação é acompanhada). O scorecard.dev não recebe os resultados
+   deste repo — sem impacto na segurança do app. Gatilho de revisita: mudança
+   na verificação do webapp do OSSF ou alternativa de publicação.
+2. **Juros aproximados (1% ao mês), não a Selic acumulada.** O valor oficial
    usa a Selic diária, que o app offline não tem. Mitigação: aviso em tela e
    no README; parâmetro editável; o valor exato só sai no PGMEI. Revisita:
    quando houver fonte pública de Selic diária sem chave (ex.: API do BCB).
-2. **Feriados não considerados no calendário de vencimentos.** Variam por
+3. **Feriados não considerados no calendário de vencimentos.** Variam por
    município. Mitigação: aviso em tela e no README; a regra de fim de semana
    está implementada. Revisita: se houver base pública de feriados nacionais.
-3. **Sem backup automático.** Limpar os dados do navegador apaga tudo.
+4. **Sem backup automático.** Limpar os dados do navegador apaga tudo.
    Mitigação: exportação/importação em JSON na v1 + aviso no README/SECURITY.md.
-4. **iOS pode apagar o IndexedDB sob pressão de espaço.** Fora do controle
+5. **iOS pode apagar o IndexedDB sob pressão de espaço.** Fora do controle
    do app. Mitigação: mesmo backup da v1.
-5. **Trivy e npm audit só cobrem vulnerabilidades conhecidas.** Zero-day em
+6. **Trivy e npm audit só cobrem vulnerabilidades conhecidas.** Zero-day em
    dependência não é detectado. Mitigação: Dependabot contínuo + poucas
    dependências diretas.
 
