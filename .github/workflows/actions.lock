@@ -8,7 +8,9 @@
 # commit, owner_id e repo_id abaixo foi conferido no endpoint
 # /repos/{owner}/{repo}/commits/{sha} (HTTP 200) e /repos/{owner}/{repo}.
 # Dependências transitivas verificadas lendo o action.yml/yaml de cada ação
-# no commit fixado. Validado localmente com
+# no commit fixado. Usos transitivos por tag (ex.: @v4) são resolvidos
+# para o SHA via API e registrados como SHA, como faz o `gh actions-lock`.
+# Validado localmente com
 # `gh actions-lock --verify-local` e no CI com `gh actions-lock --verify`.
 version: 'v0.0.3'
 workflows:
@@ -72,6 +74,8 @@ dependencies:
         commit: 'sha1-56afc609e74202658d3ffba0e8f6dda462b719fa'
         owner_id: 44036562
         repo_id: 496012378
+        uses:
+            - 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'
     'actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e':
         ref: 'v4.0.5'
         commit: 'sha1-d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e'
