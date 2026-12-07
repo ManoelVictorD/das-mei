@@ -32,3 +32,8 @@ o pipeline de CI (incluindo o deploy no GitHub Pages).
 - Pague o DAS **só** pela guia oficial emitida no Portal do Simples Nacional
   (PGMEI), com login gov.br. Nunca pague boleto ou Pix recebido por mensagem,
   WhatsApp ou e-mail — é golpe.
+
+## Resposta a incidente
+
+O plano de resposta a incidente (classificação, contenção, correção,
+comunicação e aprendizado) está em `INCIDENT-RESPONSE.md`.

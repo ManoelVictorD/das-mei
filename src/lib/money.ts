@@ -53,5 +53,12 @@ export function parseBRLToCents(input: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null;
   const value = Number(normalized);
   if (!Number.isFinite(value) || value < 0) return null;
-  return Math.round(value * 100);
+  const cents = Math.round(value * 100);
+  // Teto de segurança: nenhum campo do app aceita mais que o faturamento
+  // máximo (R$ 9.999.999,99 = 999.999.999 centavos). Sem esse teto, um texto
+  // com 21 dígitos virava 1e+23 centavos — número fora da faixa segura de
+  // inteiro do JavaScript — e só seria barrado depois, no schema. Ver
+  // docs/adversarial-test.md (vetor 6).
+  if (!Number.isSafeInteger(cents) || cents > 999_999_999) return null;
+  return cents;
 }

@@ -8,6 +8,8 @@
  */
 import { z } from 'zod';
 import { parseCompetenciaKey } from './dasCalc';
+import { parseDataIso } from './format';
+import { parseBRLToCents } from './money';
 import { ATIVIDADE_LABELS, type Atividade } from './taxRules';
 
 export const MAX_TEXT_LENGTH = 120;
@@ -50,7 +52,10 @@ export const faturamentoCentsSchema = z
 
 const dataIsoSchema = z
   .string({ error: 'Informe uma data válida.' })
-  .refine((v) => !Number.isNaN(Date.parse(v)), 'Data inválida.');
+  // Validação estrita (AAAA-MM-DD com dia real), não Date.parse: o
+  // Date.parse aceitava "2026-11-18'" (lixo após a data) e rolava
+  // "2026-02-30" para 02/mar. Ver docs/adversarial-test.md (correção 4).
+  .refine((v) => parseDataIso(v) !== null, 'Data inválida.');
 
 /** Registro de um mês de DAS: competência + valor + situação. */
 export const mesDasInputSchema = z.object({
@@ -104,10 +109,14 @@ export function parseCsvImport(text: string): {
       return;
     }
     const [competencia, valorTexto, pagoTexto, pagoEmTexto] = parts;
-    const valorReais = Number(valorTexto.replace(/\./g, '').replace(',', '.'));
+    // O valor passa pelo mesmo parser do formulário (parseBRLToCents), não
+    // por Number() direto: Number("0x10") valia 16 e Number("1e5") valia
+    // 100000 — formatos que o formulário rejeita. Ver
+    // docs/adversarial-test.md (vetor 13).
+    const valorCents = parseBRLToCents(valorTexto ?? '');
     const parsed = csvRowSchema.safeParse({
       competencia,
-      valorCents: Number.isFinite(valorReais) ? Math.round(valorReais * 100) : Number.NaN,
+      valorCents: valorCents ?? Number.NaN,
       pago: /^(sim|s|yes|y|1|pago)$/i.test(pagoTexto ?? ''),
       pagoEm: pagoEmTexto && pagoEmTexto !== '' ? pagoEmTexto : null,
     });

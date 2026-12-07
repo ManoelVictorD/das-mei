@@ -96,6 +96,12 @@ export function calcularEncargos(
   if (!Number.isInteger(dasCents) || dasCents < 0) {
     throw new TypeError('calcularEncargos espera dasCents inteiro e não negativo');
   }
+  if (!Number.isFinite(dias)) {
+    // Sem este guarda, dias = NaN ou Infinity contaminava o resultado com
+    // NaN/Infinity — e formatBRL(NaN) quebra a tela. Ver
+    // docs/adversarial-test.md (vetor 9).
+    throw new TypeError('calcularEncargos espera dias finito');
+  }
   const diasValidos = Math.max(0, Math.floor(dias));
   const multaBruta = dasCents * params.multaDiaria * diasValidos;
   const multaTeto = dasCents * params.multaTeto;

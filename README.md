@@ -77,8 +77,9 @@ Os dados ficam **só no seu aparelho** (IndexedDB). Não há conta, login, servi
 - Sem segredos no código; CI com Gitleaks (histórico completo), `npm audit`, Trivy, Semgrep e dependency review — todos bloqueantes.
 - CSP via `<meta>` (o GitHub Pages não permite cabeçalhos); nenhuma dependência externa em runtime (fontes auto-hospedadas).
 - Validação de entrada com Zod em todo formulário e na importação de CSV; cálculos em centavos inteiros com testes.
+- Teste adversário com 21 vetores (entradas hostis, CSV malicioso, XSS na exibição) em `tests/adversarial.test.tsx`, documentado em `docs/adversarial-test.md`.
 - Service worker só cacheia o shell e os assets públicos (baseline A29): nenhum dado do usuário entra no Cache Storage.
-- Veja `SECURITY.md` para reportar uma vulnerabilidade e `docs/THREAT-MODEL.md` para o modelo de ameaça completo.
+- Veja `SECURITY.md` para reportar uma vulnerabilidade e `THREAT-MODEL.md` para o modelo de ameaça completo.
 
 ## Licença
 

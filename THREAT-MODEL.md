@@ -1,7 +1,7 @@
 # Modelo de ameaça — DAS do MEI em dia
 
 > Método: ativos → atacantes → controles. Revisar a cada mudança de escopo.
-> Categoria do projeto (baseline v2.2): **site estático / PWA offline sem
+> Categoria do projeto (baseline v2.3): **site estático / PWA offline sem
 > dados de usuário em servidor** (seção 3) + seção 1 integral. Não há
 > back-end, conta, login ou dado em servidor — a seção 2 NÃO se aplica
 > (B1–B29: N/A com motivo, ver abaixo).
@@ -104,9 +104,12 @@ existe neste projeto.
 | B11 (upload) | Não há upload de arquivo para servidor — só importação local de CSV, validada. |
 | B14–B29 (Supabase/Storage/Realtime/Edge/MP) | Não há Supabase nem back-end. |
 
-## Teste adversário (A21 — antes do primeiro deploy público)
+## Teste adversário (A21 — executado, com suíte automatizada)
 
-Vetores tentados (2026-12-07, antes do push inicial):
+O relatório completo está em `docs/adversarial-test.md`, com a suíte em
+`tests/adversarial.test.tsx` (21 vetores, executada pelo `npm test` a cada
+CI). Resumo do que foi tentado em 2026-12-07, antes do primeiro push
+público e de novo na correção dos gaps da auditoria de baseline:
 
 | Vetor | Resultado |
 |---|---|
@@ -118,5 +121,9 @@ Vetores tentados (2026-12-07, antes do push inicial):
 | Configurações com multa de 50%/dia ou teto de 200% | Rejeitadas (Zod: multa ≤ 5%, teto ≤ 100%). |
 | Feriado/fim de semana no vencimento | Fim de semana desloca para segunda; feriado é limitação documentada (não falha aberta — o app avisa). |
 | Apagar todos os dados sem querer | Exige dois cliques (confirmação) e avisa sobre o backup. |
+| Chave `__proto__` em `dasOverrideCents` (prototype pollution) | Descartada pelo Zod; nada vaza para `Object.prototype`. |
+| XSS na exibição (`<img src=x onerror=…>` na competência) | Aparece como texto — o React escapa; não há `dangerouslySetInnerHTML`, `innerHTML` nem `eval(` em `src/`. |
+| Dias de atraso `NaN`/`Infinity` no cálculo | Lança `TypeError` cedo — nunca chega `NaN` na tela. |
 
-Nenhum vetor burlado. O relatório completo está nesta seção; reexecutar a cada release.
+Nenhum vetor burlado. O relatório completo está em
+`docs/adversarial-test.md`; reexecutar a cada release (`npm test`).
