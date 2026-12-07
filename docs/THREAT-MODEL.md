@@ -1,0 +1,112 @@
+# Modelo de ameaça — DAS do MEI em dia
+
+> Método: ativos → atacantes → controles. Revisar a cada mudança de escopo.
+> Categoria do projeto (baseline v2.2): **site estático / PWA offline sem
+> dados de usuário em servidor** (seção 3) + seção 1 integral. Não há
+> back-end, conta, login ou dado em servidor — a seção 2 NÃO se aplica
+> (B1–B29: N/A com motivo, ver abaixo).
+
+## Ativos (o que precisa de proteção)
+
+| Ativo | Valor | Onde vive |
+|---|---|---|
+| Dados do MEI (meses de DAS, faturamento anual, checklist, histórico) | Alto — é a vida financeira do negócio dele | IndexedDB do navegador, só no aparelho |
+| Integridade do cálculo (multa, juros, vencimento, risco) | Alto — um cálculo errado faz o MEI pagar errado ou subestimar o risco | `src/lib/dasCalc.ts` + `src/lib/taxRules.ts` (funções puras, testadas) |
+| Código e pipeline (repo, CI, Pages) | Médio — adulteração no deploy atinge todos os usuários | GitHub (repo, Actions, Pages) |
+| Disponibilidade offline | Médio — o app precisa funcionar sem internet | Service worker + cache do app shell |
+
+## O que NÃO existe aqui (e por quê isso é um controle)
+
+Não há servidor, conta, login, senha, pagamento, nem dado enviado para
+terceiros. Não há segredo no código, no log ou no histórico. O app NÃO pede
+CNPJ, CPF, nome ou e-mail (minimização LGPD). Essa ausência é deliberada: a
+maior parte das superfícies de ataque de um SaaS comum simplesmente não
+existe neste projeto.
+
+## Atacantes e cenários
+
+| Atacante / cenário | Como atacaria | Probabilidade | Impacto |
+|---|---|---|---|
+| Extensão maliciosa ou XSS no navegador do usuário | Ler/alterar dados do IndexedDB | Baixa (exige comprometer o navegador) | Alto |
+| Dependência comprometida (supply chain) | Código malicioso num pacote npm | Baixa–média | Alto |
+| Erro de cálculo (não é ataque, é o maior risco real) | Multa/juros/vencimento errado; valor oficial desatualizado | Média (é onde projetos assim falham) | Alto (paga errado, subestima o risco) |
+| Adulteração do deploy (Pages/Actions) | Commit malicioso ou Action comprometida | Baixa | Alto |
+| Perda de dados pelo usuário | Limpar dados do navegador sem backup | Alta | Médio |
+| Importação de CSV malicioso | Linha malformada, valor absurdo, texto gigante | Média | Baixo–médio (validado por Zod; nada é executado) |
+| iOS/Safari: limite de armazenamento | IndexedDB apagado pelo sistema sob pressão de espaço | Baixa–média | Médio |
+| Golpe de boleto/Pix falso (fora do app, mas no contexto) | Mensagem se passando pela Receita cobrando o DAS | Alta (golpe comum) | Alto (prejuízo financeiro) |
+
+## Controles
+
+| Camada | Controle |
+|---|---|
+| Cálculo | Centavos inteiros (nunca float para R$); regras como dados versionados (`taxRules.ts` v2026.1, com fonte e data); 40+ testes automatizados, incluindo os valores oficiais de 2026 verificados e o teto de 20% da multa |
+| Entrada | Validação Zod em todo formulário e na importação de CSV (competência AAAA-MM, valores em faixa, texto com limite); `inputMode` adequado; sem `eval`, sem `dangerouslySetInnerHTML`; arquivo CSV limitado a 200 KB |
+| Navegador | CSP via `<meta>` (`default-src 'self'`; `connect-src 'self'`; sem script/fonte/imagem de terceiros em runtime); `frame-ancestors 'none'`; fontes auto-hospedadas |
+| Dependências | Lockfile versionado; Dependabot (npm + Actions); `npm audit --audit-level=high` no CI; Trivy fs (HIGH/CRITICAL) no CI; SBOM gerado no CI |
+| Segredos | Nenhum segredo existe no projeto; Gitleaks com varredura de histórico completo no CI (bloqueante); secret scanning + push protection habilitados no repo |
+| Pipeline | CI com checkout de profundidade total (para o Gitleaks); Actions fixadas por SHA; permissões mínimas (`contents: read` por padrão); deploy do Pages só via workflow; dependency review em PRs; OSSF Scorecard |
+| Privacidade | Sem analytics, sem rastreador; sem CNPJ/CPF/e-mail coletado; link para o Portal do Simples Nacional só abre o site oficial — nada é enviado sem o usuário tocar |
+| Dados | Backup/exportação em JSON (implementado na v1); aviso no README + SECURITY.md sobre limpar os dados do navegador |
+| PWA (A29) | Service worker só cacheia shell e assets públicos versionados; nenhum dado do usuário entra no Cache Storage; não há API autenticada nem logout (não há conta) |
+| Acessibilidade | Labels em todos os inputs, contraste ≥ 4.5:1 (esmeralda/âmbar sobre verde-claro/branco), navegação por teclado, `role="alert"`/`role="status"`, skip link, `prefers-reduced-motion` |
+| Honestidade (anti-golpe) | O app avisa em tela e no README que NÃO consulta o portal e NÃO emite guia; orienta pagar só pela guia oficial; os juros são marcados como estimativa (Selic) |
+
+## Mapeamento OWASP Top 10:2025 (A30)
+
+| Categoria | Status neste projeto |
+|---|---|
+| A01 Broken Access Control | N/A — não há conta, dado multiusuário nem autorização. |
+| A02 Security Misconfiguration | Coberto — CSP via meta, sem dependência externa em runtime, CI com permissões mínimas. |
+| A03 Software Supply Chain Failures | Coberto — lockfile, npm audit + Trivy + Dependabot + Actions por SHA + SBOM. |
+| A04 Cryptographic Failures | N/A — não há dado sensível em trânsito ou repouso em servidor; dado local fica no IndexedDB do aparelho. |
+| A05 Injection | Coberto — Zod em toda entrada; sem SQL, sem `eval`, sem `innerHTML`; CSV validado linha a linha. |
+| A06 Insecure Design | Coberto — minimização de dados, sem segredo, cálculo em centavos, regras versionadas. |
+| A07 Authentication Failures | N/A — não há autenticação (não há conta). |
+| A08 Software or Data Integrity Failures | Coberto — SHA pins nas Actions, SARIF do Semgrep no code scanning, Gitleaks. |
+| A09 Security Logging and Alerting Failures | Parcial — sem servidor, não há log central; o histórico local registra as ações do usuário; alertas do GitHub (Dependabot/code scanning) cobrem o repo. |
+| A10 Mishandling of Exceptional Conditions | Coberto — entrada inválida vira erro tratado (nunca crash); dado ausente tem default; CSV com erro importa o resto e lista os erros. |
+
+## Riscos aceitos (registrados, não ignorados)
+
+1. **Juros aproximados (1% ao mês), não a Selic acumulada.** O valor oficial
+   usa a Selic diária, que o app offline não tem. Mitigação: aviso em tela e
+   no README; parâmetro editável; o valor exato só sai no PGMEI. Revisita:
+   quando houver fonte pública de Selic diária sem chave (ex.: API do BCB).
+2. **Feriados não considerados no calendário de vencimentos.** Variam por
+   município. Mitigação: aviso em tela e no README; a regra de fim de semana
+   está implementada. Revisita: se houver base pública de feriados nacionais.
+3. **Sem backup automático.** Limpar os dados do navegador apaga tudo.
+   Mitigação: exportação/importação em JSON na v1 + aviso no README/SECURITY.md.
+4. **iOS pode apagar o IndexedDB sob pressão de espaço.** Fora do controle
+   do app. Mitigação: mesmo backup da v1.
+5. **Trivy e npm audit só cobrem vulnerabilidades conhecidas.** Zero-day em
+   dependência não é detectado. Mitigação: Dependabot contínuo + poucas
+   dependências diretas.
+
+## Itens da baseline que NÃO se aplicam (seção 2 — com motivo)
+
+| Item | Motivo |
+|---|---|
+| B1 (autenticação), B2 (RLS), B3/B4 (criptografia lado servidor), B6 (audit logging), B8 (rate limiting), B9 (validação server-side), B10 (injeção server-side), B12 (backup de banco), B13 (pagamentos) | Não há servidor, banco, conta ou pagamento — o app é 100% local. |
+| B5 (segredos em env) | Não há segredo. Chaves de build (se houver) vivem só em GitHub Secret. |
+| B7 (LGPD) | Não há dado pessoal coletado (sem CNPJ/CPF/e-mail/nome); o faturamento é opcional e local. A exportação/apagamento dos próprios dados funciona (exportar JSON / apagar tudo). |
+| B11 (upload) | Não há upload de arquivo para servidor — só importação local de CSV, validada. |
+| B14–B29 (Supabase/Storage/Realtime/Edge/MP) | Não há Supabase nem back-end. |
+
+## Teste adversário (A21 — antes do primeiro deploy público)
+
+Vetores tentados (2026-12-07, antes do push inicial):
+
+| Vetor | Resultado |
+|---|---|
+| Competência malformada (`2026-13`, `nov/2026`, string gigante) | Rejeitada com erro tratado (Zod) — sem crash. |
+| Valor negativo / gigante / com casas decimais demais (`-10`, `99999999`, `10,123`) | Rejeitado (Zod + `parseBRLToCents`). |
+| CSV com linha malformada, valor inválido e injeção de texto (`; DROP TABLE`) | Linha ignorada com erro listado; o resto importa; nada é executado. |
+| CSV gigante (> 200 KB) | Recusado antes de processar. |
+| Data de pagamento inválida / ausente com "pago" marcado | Rejeitada com erro tratado. |
+| Configurações com multa de 50%/dia ou teto de 200% | Rejeitadas (Zod: multa ≤ 5%, teto ≤ 100%). |
+| Feriado/fim de semana no vencimento | Fim de semana desloca para segunda; feriado é limitação documentada (não falha aberta — o app avisa). |
+| Apagar todos os dados sem querer | Exige dois cliques (confirmação) e avisa sobre o backup. |
+
+Nenhum vetor burlado. O relatório completo está nesta seção; reexecutar a cada release.
