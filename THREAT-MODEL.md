@@ -42,7 +42,7 @@ existe neste projeto.
 |---|---|
 | Cálculo | Centavos inteiros (nunca float para R$); regras como dados versionados (`taxRules.ts` v2026.1, com fonte e data); 40+ testes automatizados, incluindo os valores oficiais de 2026 verificados e o teto de 20% da multa |
 | Entrada | Validação Zod em todo formulário e na importação de CSV (competência AAAA-MM, valores em faixa, texto com limite); `inputMode` adequado; sem `eval`, sem `dangerouslySetInnerHTML`; arquivo CSV limitado a 200 KB |
-| Navegador | CSP via `<meta>` (`default-src 'self'`; `connect-src 'self'`; sem script/fonte/imagem de terceiros em runtime); `frame-ancestors 'none'`; fontes auto-hospedadas |
+| Navegador | CSP via `<meta>` (`default-src 'self'`; `connect-src 'self'`; sem script/fonte/imagem de terceiros em runtime); frame-buster em `src/main.tsx` (`frame-ancestors` só vale por header — via `<meta>` o navegador ignora e avisa no console, A39); fontes auto-hospedadas |
 | Dependências | Lockfile versionado; Dependabot (npm + Actions); `npm audit --audit-level=high` no CI; Trivy fs (HIGH/CRITICAL) no CI; SBOM gerado no CI |
 | Segredos | Nenhum segredo existe no projeto; Gitleaks com varredura de histórico completo no CI (bloqueante); secret scanning + push protection habilitados no repo |
 | Pipeline | CI com checkout de profundidade total (para o Gitleaks); Actions fixadas por SHA; permissões mínimas (`contents: read` por padrão); deploy do Pages só via workflow; dependency review em PRs; OSSF Scorecard |
