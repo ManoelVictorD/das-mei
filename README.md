@@ -80,6 +80,7 @@ Os dados ficam **só no seu aparelho** (IndexedDB). Não há conta, login, servi
 - Teste adversário com 21 vetores (entradas hostis, CSV malicioso, XSS na exibição) em `tests/adversarial.test.tsx`, documentado em `docs/adversarial-test.md`.
 - Service worker só cacheia o shell e os assets públicos (baseline A29): nenhum dado do usuário entra no Cache Storage.
 - Veja `SECURITY.md` para reportar uma vulnerabilidade e `THREAT-MODEL.md` para o modelo de ameaça completo.
+- **Canary token (A49):** tripwire de detecção — http://canarytokens.com/stuff/about/xpp4xmjni6b226nfkmymdw9lf/contact.php — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
 
 ## Licença
 

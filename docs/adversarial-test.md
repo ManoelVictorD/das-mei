@@ -8,8 +8,8 @@
 > Como reproduzir: `npm test` (a suíte adversária roda junto com as demais)
 > ou `npx vitest run tests/adversarial.test.tsx`.
 >
-> Resultado: **64 testes no total (43 existentes + 21 adversários), todos
-> passando**, em 2026-12-07. Typecheck (`tsc --noEmit`) e lint (ESLint)
+> Resultado: **66 testes no total (45 existentes + 21 adversários), todos
+> passando**, em 2026-12-11. Typecheck (`tsc --noEmit`) e lint (ESLint)
 > também limpos.
 
 ## Por que estes vetores
@@ -47,6 +47,7 @@ tratado sem crash).
 | 19 | Cabeçalho falso no meio do CSV e linha sem campos | `parseCsvImport` | ✅ TRATADO — viram erro listado; as linhas válidas importam. |
 | 20 | Payload de XSS na competência (`<img src=x onerror=alert(1)>`) renderizado na tabela | `MonthsTable` (React) | ✅ BLOQUEADO — nenhum `<img>` ou `<script>` é criado; o payload aparece como texto. O React escapa o conteúdo por padrão. |
 | 21 | Varredura do código-fonte por `dangerouslySetInnerHTML`, `innerHTML` e `eval(` | todo `src/` | ✅ BLOQUEADO — nenhuma ocorrência. Não há rota de escape da proteção do React. |
+| 22 | Agrupamento de milhar malformado (`1.2.3,45`, `1.2345,67`) | `parseBRLToCents` | ⚠️ ENCONTRADO E CORRIGIDO — antes virava R$ 123,45 (os pontos eram apagados sem checar o tamanho dos grupos). Agora retorna `null`; só grupos de exatamente 3 dígitos passam (correção 5, auditoria 11/12 pass 3). |
 
 ## Correções aplicadas durante o teste (todas antes do push)
 
@@ -75,6 +76,14 @@ tratado sem crash).
    data suja passava. Corrigido: a validação agora usa `parseDataIso`
    (regex `AAAA-MM-DD` + checagem de dia real), a mesma função usada no
    resto do app.
+5. **Agrupamento de milhar malformado aceito** (`src/lib/money.ts` —
+   `parseBRLToCents`, auditoria 11/12 pass 3, vetor 22): com vírgula e
+   ponto juntos, a função apagava todos os pontos sem checar o tamanho
+   dos grupos — `"1.2.3,45"` virava R$ 123,45. Corrigido: quando há ponto
+   e vírgula, o texto tem que casar `^\d{1,3}(\.\d{3})+,\d{1,2}$`
+   (grupos de exatamente 3 dígitos), a mesma regra do dosimetria-lgpd e
+   do exclusao-simples; fora disso, retorna `null`. Regressão em
+   `src/lib/__tests__/money.test.ts`.
 
 ## O que o teste NÃO cobre (limites conhecidos)
 

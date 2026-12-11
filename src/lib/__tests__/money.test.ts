@@ -30,4 +30,16 @@ describe('parseBRLToCents', () => {
     expect(parseBRLToCents('10,123')).toBeNull();
     expect(parseBRLToCents('10,00; DROP TABLE')).toBeNull();
   });
+
+  it('rejeita agrupamento de milhar malformado (auditoria 11/12, pass 3)', () => {
+    // "1.2.3,45" não é R$ 123,45: os grupos de milhar têm que ter 3 dígitos.
+    expect(parseBRLToCents('1.2.3,45')).toBeNull();
+    expect(parseBRLToCents('1.2345,67')).toBeNull();
+    expect(parseBRLToCents('1234,56')).toBe(123456);
+  });
+
+  it('aceita agrupamento de milhar bem formado', () => {
+    expect(parseBRLToCents('12.345,67')).toBe(1234567);
+    expect(parseBRLToCents('1.234.567,89')).toBe(123456789);
+  });
 });

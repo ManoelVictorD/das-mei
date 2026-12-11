@@ -42,7 +42,11 @@ export function parseBRLToCents(input: string): number | null {
   const hasDot = text.includes('.');
   let normalized: string;
   if (hasComma && hasDot) {
-    // Formato brasileiro: ponto = milhar, vírgula = decimal.
+    // Formato brasileiro: ponto = milhar (grupos de exatamente 3 dígitos),
+    // vírgula = decimal. "1.2.3,45" é malformado — os grupos de milhar têm
+    // que ter 3 dígitos — e é rejeitado em vez de virar R$ 123,45
+    // (mesma regra do parseBRLToCents do dosimetria-lgpd/exclusao-simples).
+    if (!/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(text)) return null;
     normalized = text.replace(/\./g, '').replace(',', '.');
   } else if (hasComma) {
     normalized = text.replace(',', '.');
