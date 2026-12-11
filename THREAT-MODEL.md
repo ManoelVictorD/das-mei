@@ -127,3 +127,5 @@ público e de novo na correção dos gaps da auditoria de baseline:
 
 Nenhum vetor burlado. O relatório completo está em
 `docs/adversarial-test.md`; reexecutar a cada release (`npm test`).
+
+- **Canary tokens (A49):** sem canary URL plantada nesta versão — a geração de token no canarytokens.org exige e-mail de alerta + desafio Turnstile, que dependem do Manoel (auditoria 11/12/2026); reavaliar quando ele informar o e-mail de alerta.
