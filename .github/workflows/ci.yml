@@ -13,6 +13,7 @@ jobs:
   lint-test-build:
     name: lint + testes + build
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - name: Checkout (histórico completo, para o Gitleaks)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -57,6 +58,7 @@ jobs:
   gitleaks:
     name: Gitleaks (histórico completo)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - name: Checkout (histórico completo)
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -84,6 +86,7 @@ jobs:
   trivy:
     name: Trivy (dependências)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -113,6 +116,7 @@ jobs:
   semgrep:
     name: Semgrep (SAST)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
       security-events: write
@@ -137,6 +141,7 @@ jobs:
     name: Dependency review (PRs)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -152,6 +157,7 @@ jobs:
   lockfile:
     name: Verificar actions.lock
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
@@ -171,6 +177,7 @@ jobs:
   console:
     name: Console silencioso (A39)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -217,6 +224,7 @@ jobs:
   zizmor:
     name: Zizmor (auditoria dos workflows)
     runs-on: ubuntu-latest
+    timeout-minutes: 15 # CG-010: todo job tem timeout
     permissions:
       contents: read
     steps:
