@@ -128,4 +128,4 @@ público e de novo na correção dos gaps da auditoria de baseline:
 Nenhum vetor burlado. O relatório completo está em
 `docs/adversarial-test.md`; reexecutar a cada release (`npm test`).
 
-- **Canary token (A49):** PLANTADA 11/12 — URL: http://canarytokens.com/stuff/about/xpp4xmjni6b226nfkmymdw9lf/contact.php, alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
+- **Canary token (A49):** PLANTADA 11/12 — URL: https://canarytokens.com/stuff/about/xpp4xmjni6b226nfkmymdw9lf/contact.php alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial). Se ela for acessada, alguém está bisbilhotando o repositório.
