@@ -33,7 +33,12 @@ jobs:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
           # publish_results: false — o webapp do OSSF rejeita a publicação
           # quando o workflow declara `security-events: write` (verificação
-          # de workflow, erro 400 na 1ª execução). O SARIF continua indo
-          # para o code scanning do GitHub, que é onde a pontuação é
-          # acompanhada (A18). Ver THREAT-MODEL.md.
+          # de workflow, erro 400 na 1ª execução). O SARIF vai para o code
+          # scanning pelo passo upload-sarif abaixo (auditoria 13/12: sem
+          # ele, o resultado era gerado e descartado).
           publish_results: false
+
+      - name: Enviar SARIF ao code scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: results.sarif

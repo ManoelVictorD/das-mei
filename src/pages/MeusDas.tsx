@@ -37,6 +37,12 @@ export function MeusDas({
   async function handleCsvFile(file: File) {
     setCsvResultado(null);
     setCsvErros([]);
+    // Teto ANTES de ler (auditoria 13/12): file.text() de um arquivo
+    // gigante travava a aba antes da recusa.
+    if (file.size > 200_000) {
+      setCsvErros([{ linha: 0, motivo: 'Arquivo muito grande (máximo 200 KB).' }]);
+      return;
+    }
     const text = await file.text();
     if (text.length > 200_000) {
       setCsvErros([{ linha: 0, motivo: 'Arquivo muito grande (máximo 200 KB).' }]);
