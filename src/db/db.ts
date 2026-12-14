@@ -11,7 +11,7 @@
  * das competências e do faturamento anual (opcional).
  */
 import Dexie, { type Table } from 'dexie';
-import { dasMensalCents, MULTA_JUROS_PADRAO, type Atividade } from '../lib/taxRules';
+import { MULTA_JUROS_PADRAO, type Atividade } from '../lib/taxRules';
 import { montarBackup, type BackupData } from '../lib/backup';
 import { gerarExemplo } from '../lib/exemplo';
 

@@ -51,16 +51,49 @@ describe('fuzz: parseCsvImport', () => {
   });
 
   it('aceita CSVs com linhas válidas', () => {
+    // Competências únicas: desde 14/12 competência duplicada no arquivo
+    // é erro listado (primeira ocorrência vale, ver schemas.ts) — sem
+    // unicidade o gerador produzia duplicatas e a expectativa de
+    // aceitação total falhava (ex.: 3 linhas geradas, 2 aceitas).
     fc.assert(
-      fc.property(fc.array(validRowArb, { minLength: 1, maxLength: 10 }), (rows) => {
-        const text = rows
-          .map((r) => `${r.competencia};${r.valor};${r.pago};${r.pagoEm}`)
-          .join('\n');
-        const result = parseCsvImport(text);
-        assertInvariants(result);
-        expect(result.rows).toHaveLength(rows.length);
-        expect(result.errors).toHaveLength(0);
-      }),
+      fc.property(
+        fc.uniqueArray(validRowArb, {
+          minLength: 1,
+          maxLength: 10,
+          selector: (r) => r.competencia,
+        }),
+        (rows) => {
+          const text = rows
+            .map((r) => `${r.competencia};${r.valor};${r.pago};${r.pagoEm}`)
+            .join('\n');
+          const result = parseCsvImport(text);
+          assertInvariants(result);
+          expect(result.rows).toHaveLength(rows.length);
+          expect(result.errors).toHaveLength(0);
+        },
+      ),
+      { numRuns: RUNS },
+    );
+  });
+
+  it('competência duplicada vira erro, primeira ocorrência vale', () => {
+    fc.assert(
+      fc.property(
+        fc.array(validRowArb, { minLength: 1, maxLength: 10 }),
+        (rows) => {
+          const text = rows
+            .map((r) => `${r.competencia};${r.valor};${r.pago};${r.pagoEm}`)
+            .join('\n');
+          const result = parseCsvImport(text);
+          assertInvariants(result);
+          const unicas = new Set(rows.map((r) => r.competencia)).size;
+          expect(result.rows).toHaveLength(unicas);
+          expect(result.errors).toHaveLength(rows.length - unicas);
+          for (const erro of result.errors) {
+            expect(erro.motivo).toContain('duplicada');
+          }
+        },
+      ),
       { numRuns: RUNS },
     );
   });
