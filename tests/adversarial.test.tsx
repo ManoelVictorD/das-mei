@@ -241,7 +241,10 @@ describe('Adversário — importação de CSV (parseCsvImport)', () => {
     });
     const { rows, errors } = parseCsvImport(linhas.join('\n'));
     expect(rows.length).toBeGreaterThan(0);
-    expect(errors.length).toBe(0);
+    // 14/12: competência repetida no arquivo é erro listado (duplicata),
+    // não sobrescrita silenciosa — as 10 mil linhas têm só 120 competências.
+    expect(errors.length).toBe(10_000 - rows.length);
+    expect(errors[0].motivo).toContain('duplicada');
     expect(Date.now() - inicio).toBeLessThan(5000);
   });
 

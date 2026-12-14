@@ -12,6 +12,8 @@
  */
 import Dexie, { type Table } from 'dexie';
 import { dasMensalCents, MULTA_JUROS_PADRAO, type Atividade } from '../lib/taxRules';
+import { montarBackup, type BackupData } from '../lib/backup';
+import { gerarExemplo } from '../lib/exemplo';
 
 export interface MesDasRecord {
   competencia: string; // "AAAA-MM" — chave primária
@@ -117,21 +119,22 @@ export async function logHistory(tipo: string, detalhe: string): Promise<void> {
 }
 
 /**
- * Exemplo para conhecer o app: 1 mês pago, 1 vencendo e 1 em atraso, com os
- * valores oficiais de 2026 para prestação de serviços. Só carrega se o banco
- * estiver vazio — nunca sobrescreve dado do usuário.
+ * Exemplo para conhecer o app, RELATIVO ao mês corrente (14/12 — antes
+ * era fixo em set–nov/2026 e nascia vencido/enganoso fora do período):
+ * mês retrasado em atraso, mês passado pago, mês corrente a vencer.
+ * Valores oficiais da atividade serviços do ano de cada competência.
+ * Só carrega se o banco estiver vazio — nunca sobrescreve dado do usuário.
  */
-export async function seedExampleIfEmpty(): Promise<boolean> {
+export async function seedExampleIfEmpty(agora = new Date()): Promise<boolean> {
   const count = await db.months.count();
   if (count > 0) return false;
-  const servicos2026 = dasMensalCents('servicos', 2026);
-  const now = Date.now();
-  await db.months.bulkPut([
-    { competencia: '2026-09', valorCents: servicos2026, pago: 0, pagoEm: null, createdAt: now, updatedAt: now },
-    { competencia: '2026-10', valorCents: servicos2026, pago: 1, pagoEm: '2026-11-18', createdAt: now, updatedAt: now },
-    { competencia: '2026-11', valorCents: servicos2026, pago: 0, pagoEm: null, createdAt: now, updatedAt: now },
-  ]);
-  await logHistory('exemplo', 'Exemplo carregado (set/2026 em atraso, out/2026 pago, nov/2026 a vencer).');
+  const exemplo = gerarExemplo(agora);
+  await db.months.bulkPut(exemplo);
+  await logHistory(
+    'exemplo',
+    `Exemplo carregado (${exemplo[0]!.competencia} em atraso, ` +
+      `${exemplo[1]!.competencia} pago, ${exemplo[2]!.competencia} a vencer).`,
+  );
   return true;
 }
 
@@ -140,7 +143,7 @@ export async function exportJson(): Promise<string> {
   const months = await db.months.toArray();
   const settings = await getSettings();
   const history = await db.history.orderBy('createdAt').toArray();
-  return JSON.stringify({ app: 'das-mei', versao: 1, exportadoEm: new Date().toISOString(), months, settings, history }, null, 2);
+  return JSON.stringify(montarBackup(months, settings, history), null, 2);
 }
 
 /** Apaga TODOS os dados locais (meses, configurações e histórico). */
@@ -150,4 +153,30 @@ export async function clearAllData(): Promise<void> {
     await db.settings.clear();
     await db.history.clear();
   });
+}
+
+/** Contagens atuais para a prévia de importação do backup. */
+export async function contarDadosAtuais(): Promise<{ meses: number; historico: number }> {
+  const [meses, historico] = await Promise.all([db.months.count(), db.history.count()]);
+  return { meses, historico };
+}
+
+/**
+ * Importa o backup validado (lib/backup.ts) SUBSTITUINDO meses,
+ * configurações e histórico numa transação só — ou entra tudo, ou nada.
+ * A confirmação com prévia acontece na tela antes de chamar isto.
+ */
+export async function importBackup(backup: BackupData): Promise<void> {
+  await db.transaction('rw', db.months, db.settings, db.history, async () => {
+    await db.months.clear();
+    await db.settings.clear();
+    await db.history.clear();
+    await db.months.bulkPut(backup.months);
+    await db.settings.put(backup.settings);
+    if (backup.history.length > 0) await db.history.bulkPut(backup.history);
+  });
+  await logHistory(
+    'backup-importado',
+    `Backup importado (${backup.months.length} meses, exportado em ${backup.exportadoEm.slice(0, 10)}).`,
+  );
 }

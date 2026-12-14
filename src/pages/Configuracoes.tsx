@@ -2,20 +2,27 @@
  * Configuracoes.tsx — atividade, faturamento, valores e parâmetros editáveis,
  * backup (exportar/importar JSON) e apagar dados. Tudo local.
  */
-import { useState } from 'react';
-import { clearAllData, exportJson, getSettings, logHistory, saveSettings, type SettingsRecord } from '../db/db';
+import { useRef, useState } from 'react';
+import {
+  clearAllData, contarDadosAtuais, exportJson, getSettings, importBackup,
+  logHistory, saveSettings, type SettingsRecord,
+} from '../db/db';
+import { MAX_BACKUP_BYTES, parseBackupJson, previaBackup, type BackupData } from '../lib/backup';
 import { formatBRL, parseBRLToCents } from '../lib/money';
-import { atividadeOptions, settingsInputSchema } from '../lib/schemas';
+import { aplicarOverrideAno, atividadeOptions, settingsInputSchema } from '../lib/schemas';
 import { DAS_TABLES, MULTA_JUROS_PADRAO, TAX_RULES_VERIFIED_AT, TAX_RULES_VERSION, dasMensalCents } from '../lib/taxRules';
 import { Button, Card, Field, HonestNote, SectionTitle, inputClass } from '../components/ui';
 
 export function Configuracoes({ settings }: { settings: SettingsRecord }) {
+  // Ano corrente dinâmico (14/12): a tela não fica presa em 2026 e salvar
+  // preserva os overrides dos demais anos.
+  const anoAtual = new Date().getFullYear();
   const [atividade, setAtividade] = useState(settings.atividade);
   const [faturamentoTexto, setFaturamentoTexto] = useState(
     settings.faturamentoAnualCents === null ? '' : formatBRL(settings.faturamentoAnualCents).replace('R$', '').trim(),
   );
-  const [das2026Texto, setDas2026Texto] = useState(
-    String((settings.dasOverrideCents['2026'] ?? dasMensalCents(settings.atividade, 2026)) / 100).replace('.', ','),
+  const [dasAnoTexto, setDasAnoTexto] = useState(
+    String((settings.dasOverrideCents[String(anoAtual)] ?? dasMensalCents(settings.atividade, anoAtual)) / 100).replace('.', ','),
   );
   const [multaTexto, setMultaTexto] = useState(String(settings.multaDiaria * 100).replace('.', ','));
   const [tetoTexto, setTetoTexto] = useState(String(settings.multaTeto * 100).replace('.', ','));
@@ -23,13 +30,15 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [confirmandoApagar, setConfirmandoApagar] = useState(false);
+  const [backupPendente, setBackupPendente] = useState<{ backup: BackupData; previa: string } | null>(null);
+  const backupFileRef = useRef<HTMLInputElement>(null);
 
   async function handleSalvar(e: React.FormEvent) {
     e.preventDefault();
     setMsg(null);
     setErro(null);
     const faturamentoCents = faturamentoTexto.trim() === '' ? null : parseBRLToCents(faturamentoTexto);
-    const das2026Cents = parseBRLToCents(das2026Texto);
+    const dasAnoCents = parseBRLToCents(dasAnoTexto);
     const multaDiaria = Number(multaTexto.replace(',', '.')) / 100;
     const multaTeto = Number(tetoTexto.replace(',', '.')) / 100;
     const jurosMensal = Number(jurosTexto.replace(',', '.')) / 100;
@@ -37,8 +46,8 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
       setErro('Faturamento inválido — use o formato 81000,00.');
       return;
     }
-    if (das2026Cents === null) {
-      setErro('Valor do DAS 2026 inválido.');
+    if (dasAnoCents === null) {
+      setErro(`Valor do DAS ${anoAtual} inválido.`);
       return;
     }
     const parsed = settingsInputSchema.safeParse({
@@ -47,7 +56,7 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
       multaDiaria,
       multaTeto,
       jurosMensal,
-      dasOverrideCents: { '2026': das2026Cents },
+      dasOverrideCents: aplicarOverrideAno(settings.dasOverrideCents, anoAtual, dasAnoCents),
     });
     if (!parsed.success) {
       setErro(parsed.error.issues.map((i) => i.message).join(' '));
@@ -77,6 +86,33 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
     setMsg('Backup exportado (das-mei-backup.json). Guarde-o num lugar seguro.');
   }
 
+  async function handleArquivoBackup(file: File) {
+    setMsg(null);
+    setErro(null);
+    setBackupPendente(null);
+    if (file.size > MAX_BACKUP_BYTES) {
+      setErro('Arquivo de backup muito grande (máximo 5 MB).');
+      return;
+    }
+    const resultado = parseBackupJson(await file.text());
+    if (!resultado.ok) {
+      setErro(`Backup inválido: ${resultado.erros.join(' ')}`);
+      return;
+    }
+    const atual = await contarDadosAtuais();
+    setBackupPendente({
+      backup: resultado.backup,
+      previa: previaBackup(resultado.backup, atual).texto,
+    });
+  }
+
+  async function handleConfirmarImportacao() {
+    if (!backupPendente) return;
+    await importBackup(backupPendente.backup);
+    setBackupPendente(null);
+    setMsg('Backup importado. Recarregue a página para ver os dados restaurados.');
+  }
+
   async function handleApagar() {
     if (!confirmandoApagar) {
       setConfirmandoApagar(true);
@@ -102,7 +138,7 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
               onChange={(e) => {
                 const nova = e.target.value as typeof atividade;
                 setAtividade(nova);
-                setDas2026Texto(String(dasMensalCents(nova, 2026) / 100).replace('.', ','));
+                setDasAnoTexto(String((settings.dasOverrideCents[String(anoAtual)] ?? dasMensalCents(nova, anoAtual)) / 100).replace('.', ','));
               }}
               aria-label="Atividade do MEI"
             >
@@ -129,14 +165,14 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
             Valores e parâmetros (editáveis)
           </h3>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="DAS mensal 2026 (R$)" hint="Valor oficial para a atividade escolhida. Corrija aqui se a Receita mudar o valor.">
+            <Field label={`DAS mensal ${anoAtual} (R$)`} hint="Valor oficial para a atividade escolhida. Corrija aqui se a Receita mudar o valor.">
               <input
                 className={inputClass}
                 inputMode="decimal"
-                value={das2026Texto}
+                value={dasAnoTexto}
                 maxLength={10}
-                onChange={(e) => setDas2026Texto(e.target.value)}
-                aria-label="Valor do DAS mensal de 2026 em reais"
+                onChange={(e) => setDasAnoTexto(e.target.value)}
+                aria-label={`Valor do DAS mensal de ${anoAtual} em reais`}
               />
             </Field>
             <Field label="Multa por dia de atraso (%)" hint="Regra oficial: 0,33% ao dia.">
@@ -206,6 +242,21 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
           <Button variant="secondary" onClick={() => void handleExportar()}>
             Exportar backup (JSON)
           </Button>
+          <input
+            ref={backupFileRef}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            aria-label="Arquivo de backup JSON para importar"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleArquivoBackup(f);
+              e.target.value = '';
+            }}
+          />
+          <Button variant="secondary" onClick={() => backupFileRef.current?.click()}>
+            Importar backup (JSON)
+          </Button>
           <Button
             variant="danger"
             onClick={() => void handleApagar()}
@@ -213,6 +264,19 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
             {confirmandoApagar ? 'Clique de novo para confirmar que quer apagar tudo' : 'Apagar todos os dados'}
           </Button>
         </div>
+        {backupPendente ? (
+          <div role="alert" className="mt-3 rounded-xl bg-danger-100 px-4 py-3 text-sm font-bold text-red-800">
+            <p>{backupPendente.previa}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button variant="danger" onClick={() => void handleConfirmarImportacao()}>
+                Confirmar importação (substituir tudo)
+              </Button>
+              <Button variant="ghost" onClick={() => setBackupPendente(null)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {confirmandoApagar ? (
           <p role="alert" className="mt-3 rounded-xl bg-danger-100 px-4 py-3 text-sm font-bold text-red-800">
             Atenção: isso apaga meses, configurações e histórico deste aparelho, sem volta. Exporte

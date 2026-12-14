@@ -3,7 +3,7 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { addMonth, logHistory } from '../db/db';
-import { parseCsvImport } from '../lib/schemas';
+import { analisarConflitosCsv, parseCsvImport, type CsvConflito, type CsvRowInput } from '../lib/schemas';
 import type { MesResumo } from '../lib/dasCalc';
 import { hojeUtc } from '../lib/format';
 import { MonthForm } from '../components/MonthForm';
@@ -25,6 +25,11 @@ export function MeusDas({
 }) {
   const [csvResultado, setCsvResultado] = useState<string | null>(null);
   const [csvErros, setCsvErros] = useState<{ linha: number; motivo: string }[]>([]);
+  const [csvPendente, setCsvPendente] = useState<{
+    novos: CsvRowInput[];
+    conflitos: CsvConflito[];
+    errors: { linha: number; motivo: string }[];
+  } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const anoSugerido = useMemo(() => hojeUtc().getUTCFullYear(), []);
@@ -49,6 +54,24 @@ export function MeusDas({
       return;
     }
     const { rows, errors } = parseCsvImport(text);
+    // Conflito com mês já registrado (14/12): nada é gravado antes da
+    // escolha — manter os existentes ou substituir os conflitos.
+    const { novos, conflitos } = analisarConflitosCsv(
+      rows,
+      meses.map((m) => ({ competencia: m.competencia, pago: m.status === 'pago' })),
+    );
+    if (conflitos.length > 0) {
+      setCsvPendente({ novos, conflitos, errors });
+      return;
+    }
+    await gravarCsv(novos, errors, 0);
+  }
+
+  async function gravarCsv(
+    rows: CsvRowInput[],
+    errors: { linha: number; motivo: string }[],
+    mantidos: number,
+  ) {
     let importados = 0;
     for (const row of rows) {
       await addMonth({ competencia: row.competencia, valorCents: row.valorCents, pago: row.pago, pagoEm: row.pagoEm });
@@ -59,8 +82,11 @@ export function MeusDas({
     }
     setCsvErros(errors);
     setCsvResultado(
-      `${importados} ${importados === 1 ? 'mês importado' : 'meses importados'}${errors.length > 0 ? ` · ${errors.length} ${errors.length === 1 ? 'linha ignorada' : 'linhas ignoradas'} (veja abaixo).` : '.'}`,
+      `${importados} ${importados === 1 ? 'mês importado' : 'meses importados'}` +
+        `${mantidos > 0 ? ` · ${mantidos} ${mantidos === 1 ? 'conflito mantido como estava' : 'conflitos mantidos como estavam'}` : ''}` +
+        `${errors.length > 0 ? ` · ${errors.length} ${errors.length === 1 ? 'linha ignorada' : 'linhas ignoradas'} (veja abaixo).` : '.'}`,
     );
+    setCsvPendente(null);
   }
 
   return (
@@ -109,6 +135,47 @@ export function MeusDas({
         <Button variant="secondary" onClick={() => fileRef.current?.click()}>
           Escolher arquivo CSV
         </Button>
+        {csvPendente ? (
+          <div role="alert" className="mt-3 rounded-xl bg-danger-100 px-4 py-3 text-sm font-bold text-red-800">
+            <p>
+              {csvPendente.conflitos.length}{' '}
+              {csvPendente.conflitos.length === 1 ? 'competência já existe' : 'competências já existem'}:{' '}
+              {csvPendente.conflitos
+                .map((c) => `${c.row.competencia}${c.existentePago ? ' (já paga!)' : ''}`)
+                .join(', ')}
+              . Importar por cima substituiria esses meses
+              {csvPendente.conflitos.some((c) => c.existentePago)
+                ? ', inclusive mês já pago mudando de status'
+                : ''}
+              . Nada foi gravado ainda — escolha:
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  void gravarCsv(csvPendente.novos, csvPendente.errors, csvPendente.conflitos.length)
+                }
+              >
+                Manter os existentes (importar só os novos)
+              </Button>
+              <Button
+                variant="danger"
+                onClick={() =>
+                  void gravarCsv(
+                    [...csvPendente.novos, ...csvPendente.conflitos.map((c) => c.row)],
+                    csvPendente.errors,
+                    0,
+                  )
+                }
+              >
+                Substituir os conflitos
+              </Button>
+              <Button variant="ghost" onClick={() => setCsvPendente(null)}>
+                Cancelar
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {csvResultado ? (
           <p role="status" className="mt-3 rounded-xl bg-emerald-100 px-4 py-3 text-sm font-bold text-emerald-900">
             {csvResultado}

@@ -69,7 +69,7 @@ Requer Node.js 20+.
 2. Em **Meus DAS**, registre cada mês (competência, valor, pago ou não) — ou importe um CSV (`AAAA-MM;valor;pago;data do pagamento`).
 3. O **Painel** mostra o próximo vencimento, o total em aberto e o medidor de risco. O **Calendário** mostra o ano inteiro. Em **Regularizar**, o passo a passo para sair do atraso.
 
-Os dados ficam **só no seu aparelho** (IndexedDB). Não há conta, login, servidor, analytics nem rastreador. Exporte o backup em JSON em Configurações antes de trocar de aparelho ou limpar o navegador.
+Os dados ficam **só no seu aparelho** (IndexedDB). Não há conta, login, servidor, analytics nem rastreador. Exporte o backup em JSON em Configurações antes de trocar de aparelho ou limpar o navegador — e importe o mesmo arquivo no aparelho novo (com prévia do que será substituído antes de confirmar). Importação por CSV detecta competência duplicada no arquivo e conflito com mês já registrado (inclusive pago), exigindo escolha antes de gravar.
 
 ## Segurança
 
@@ -93,3 +93,6 @@ MIT — veja `LICENSE`.
 - [ ] Comparar o valor estimado com o valor oficial informado pelo usuário (calibragem da Selic)
 - [ ] DASN: lembrete e checklist próprios (31 de maio)
 - [ ] Modo "contador": exportar o resumo para enviar ao contador
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

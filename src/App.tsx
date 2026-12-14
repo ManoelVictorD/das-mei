@@ -98,7 +98,7 @@ export default function App() {
     const carregou = await seedExampleIfEmpty();
     setSeedMsg(
       carregou
-        ? 'Exemplo carregado: set/2026 em atraso, out/2026 pago, nov/2026 a vencer.'
+        ? 'Exemplo carregado: mês retrasado em atraso, mês passado pago, mês corrente a vencer.'
         : 'Você já tem meses registrados — o exemplo só carrega no app vazio.',
     );
     setTab('meses');

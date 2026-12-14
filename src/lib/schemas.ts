@@ -97,6 +97,7 @@ export function parseCsvImport(text: string): {
 } {
   const rows: CsvRowInput[] = [];
   const errors: { linha: number; motivo: string }[] = [];
+  const vistas = new Map<string, number>(); // competência -> 1ª linha (14/12)
   const lines = text.split(/\r?\n/);
   lines.forEach((raw, idx) => {
     const linha = idx + 1;
@@ -124,7 +125,58 @@ export function parseCsvImport(text: string): {
       errors.push({ linha, motivo: parsed.error.issues.map((i) => i.message).join(' ') });
       return;
     }
+    // Duplicata dentro do próprio CSV (14/12): antes a última linha
+    // sobrescrevia a primeira em silêncio. Agora é erro listado e a
+    // primeira ocorrência é a que vale.
+    const primeira = vistas.get(parsed.data.competencia);
+    if (primeira !== undefined) {
+      errors.push({
+        linha,
+        motivo: `Competência ${parsed.data.competencia} duplicada no arquivo (já está na linha ${primeira}); esta linha foi ignorada.`,
+      });
+      return;
+    }
+    vistas.set(parsed.data.competencia, linha);
     rows.push(parsed.data);
   });
   return { rows, errors };
+}
+
+/**
+ * Conflitos da importação CSV com meses já registrados (14/12): importar
+ * nunca sobrescreve competência existente em silêncio — em especial mês
+ * já PAGO mudando de status. A tela mostra os conflitos e exige escolha
+ * (manter os existentes ou substituir) antes de gravar qualquer linha.
+ */
+export interface CsvConflito {
+  row: CsvRowInput;
+  existentePago: boolean;
+}
+
+export function analisarConflitosCsv(
+  rows: CsvRowInput[],
+  existentes: { competencia: string; pago: boolean }[],
+): { novos: CsvRowInput[]; conflitos: CsvConflito[] } {
+  const mapa = new Map(existentes.map((e) => [e.competencia, e.pago]));
+  const novos: CsvRowInput[] = [];
+  const conflitos: CsvConflito[] = [];
+  for (const row of rows) {
+    const pago = mapa.get(row.competencia);
+    if (pago === undefined) novos.push(row);
+    else conflitos.push({ row, existentePago: pago });
+  }
+  return { novos, conflitos };
+}
+
+/**
+ * Override manual do DAS por ano (14/12): salvar o ano corrente preserva
+ * os overrides dos demais anos (antes a tela descartava todos os outros
+ * e ficava presa em 2026).
+ */
+export function aplicarOverrideAno(
+  overrides: Record<string, number>,
+  ano: number,
+  valorCents: number,
+): Record<string, number> {
+  return { ...overrides, [String(ano)]: valorCents };
 }
