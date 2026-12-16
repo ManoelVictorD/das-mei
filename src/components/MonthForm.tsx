@@ -19,7 +19,19 @@ export function MonthForm({
   const [competencia, setCompetencia] = useState('');
   const [valorTexto, setValorTexto] = useState('');
   const [pago, setPago] = useState(false);
-  const [pagoEm, setPagoEm] = useState('');
+  // Exibição pt-BR dd/mm/aaaa; o schema/banco seguem em ISO (aaaa-mm-dd).
+  // O input nativo de data renderiza mm/dd/yyyy conforme o locale do
+  // navegador — inglês em produto pt-BR (auditoria 16/12/2026).
+  const [pagoEmBr, setPagoEmBr] = useState('');
+  const pagoEm = (() => {
+    const mm = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(pagoEmBr.trim());
+    if (!mm) return '';
+    const d = new Date(Date.UTC(Number(mm[3]), Number(mm[2]) - 1, Number(mm[1])));
+    return d.getUTCFullYear() === Number(mm[3]) && d.getUTCMonth() === Number(mm[2]) - 1 &&
+      d.getUTCDate() === Number(mm[1])
+      ? `${mm[3]}-${mm[2]}-${mm[1]}`
+      : '';
+  })();
   const [erro, setErro] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
 
@@ -53,7 +65,7 @@ export function MonthForm({
     setCompetencia('');
     setValorTexto('');
     setPago(false);
-    setPagoEm('');
+    setPagoEmBr('');
   }
 
   return (
@@ -98,12 +110,22 @@ export function MonthForm({
         {pago ? (
           <Field label="Data do pagamento">
             <input
-              type="date"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="dd/mm/aaaa"
               className={inputClass}
-              value={pagoEm}
+              value={pagoEmBr}
               maxLength={10}
-              onChange={(e) => setPagoEm(e.target.value)}
-              aria-label="Data do pagamento"
+              onChange={(e) => {
+                const digitos = e.target.value.replace(/\D/g, '').slice(0, 8);
+                setPagoEmBr(
+                  [digitos.slice(0, 2), digitos.slice(2, 4), digitos.slice(4)]
+                    .filter(Boolean)
+                    .join('/'),
+                );
+              }}
+              aria-label="Data do pagamento em dd/mm/aaaa"
             />
           </Field>
         ) : null}
