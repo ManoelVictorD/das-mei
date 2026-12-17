@@ -11,7 +11,7 @@ import { MAX_BACKUP_BYTES, parseBackupJson, previaBackup, type BackupData } from
 import { formatBRL, parseBRLToCents } from '../lib/money';
 import { aplicarOverrideAno, atividadeOptions, settingsInputSchema } from '../lib/schemas';
 import { DAS_TABLES, MULTA_JUROS_PADRAO, TAX_RULES_VERIFIED_AT, TAX_RULES_VERSION, dasMensalCents } from '../lib/taxRules';
-import { Button, Card, Field, HonestNote, SectionTitle, inputClass } from '../components/ui';
+import { Button, Card, EstadoErro, Field, HonestNote, SectionTitle, inputClass } from '../components/ui';
 
 export function Configuracoes({ settings }: { settings: SettingsRecord }) {
   // Ano corrente dinâmico (14/12): a tela não fica presa em 2026 e salvar
@@ -208,9 +208,7 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
           </div>
 
           {erro ? (
-            <p role="alert" className="rounded-xl bg-danger-100 px-4 py-3 text-sm font-bold text-red-800">
-              {erro}
-            </p>
+            <EstadoErro>{erro}</EstadoErro>
           ) : null}
           {msg ? (
             <p role="status" className="rounded-xl bg-emerald-100 px-4 py-3 text-sm font-bold text-emerald-900">

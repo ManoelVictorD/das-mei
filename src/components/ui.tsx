@@ -122,3 +122,36 @@ export function HonestNote({ children }: { children: ReactNode }) {
     </p>
   );
 }
+
+/** Estados de interface (A95): carregando, vazio e erro reais, com
+ * semântica acessível — usados pelo App, pela tabela de meses e pelas
+ * configurações; testados em tests/estados-ui.test.tsx. */
+export function EstadoCarregando({ children = 'Carregando…' }: { children?: ReactNode }) {
+  return (
+    <p
+      role="status"
+      aria-busy="true"
+      className="rounded-xl bg-white px-4 py-6 text-center text-sm text-ink-500"
+    >
+      <span
+        aria-hidden="true"
+        className="mr-2 inline-block h-3 w-3 animate-pulse rounded-full bg-pine-600 align-middle motion-reduce:animate-none"
+      />
+      {children}
+    </p>
+  );
+}
+
+export function EstadoVazio({ children }: { children: ReactNode }) {
+  return (
+    <p className="rounded-xl bg-pine-50 px-4 py-6 text-center text-sm text-ink-500">{children}</p>
+  );
+}
+
+export function EstadoErro({ children }: { children: ReactNode }) {
+  return (
+    <p role="alert" className="rounded-xl bg-danger-100 px-4 py-3 text-sm font-bold text-red-800">
+      {children}
+    </p>
+  );
+}

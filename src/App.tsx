@@ -22,7 +22,7 @@ import { Calendario } from './pages/Calendario';
 import { Regularizar } from './pages/Regularizar';
 import { Historico } from './pages/Historico';
 import { Configuracoes } from './pages/Configuracoes';
-import { Button } from './components/ui';
+import { Button, EstadoCarregando } from './components/ui';
 
 type Tab = 'painel' | 'meses' | 'calendario' | 'regularizar' | 'historico' | 'configuracoes';
 
@@ -213,9 +213,7 @@ export default function App() {
         {tab === 'configuracoes' && effectiveSettings ? (
           <Configuracoes settings={effectiveSettings} />
         ) : null}
-        {!effectiveSettings ? (
-          <p className="rounded-xl bg-white px-4 py-6 text-center text-sm text-ink-500">Carregando…</p>
-        ) : null}
+        {!effectiveSettings ? <EstadoCarregando /> : null}
       </main>
 
       <footer className="mx-auto max-w-6xl px-4 pb-8">

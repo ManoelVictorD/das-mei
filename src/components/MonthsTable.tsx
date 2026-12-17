@@ -6,7 +6,7 @@
 import { diasAtraso, type MesResumo } from '../lib/dasCalc';
 import { formatCompetenciaLongo, formatData, hojeUtc } from '../lib/format';
 import { formatBRL } from '../lib/money';
-import { Badge, type BadgeTone } from './ui';
+import { Badge, EstadoVazio, type BadgeTone } from './ui';
 
 function toneDoStatus(status: MesResumo['status']): BadgeTone {
   return status === 'pago' ? 'ok' : status === 'atrasado' ? 'bad' : status === 'vencendo' ? 'warn' : 'info';
@@ -30,10 +30,10 @@ export function MonthsTable({
   const hoje = hojeUtc();
   if (meses.length === 0) {
     return (
-      <p className="rounded-xl bg-pine-50 px-4 py-6 text-center text-sm text-ink-500">
+      <EstadoVazio>
         Nenhum mês registrado ainda. Registre o primeiro mês acima — ou carregue o exemplo no
         painel para ver o app funcionando.
-      </p>
+      </EstadoVazio>
     );
   }
   return (
