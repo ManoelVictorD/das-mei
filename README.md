@@ -4,6 +4,10 @@
 
 O **DAS do MEI em dia** é um PWA offline, em pt-BR, que mostra a situação do DAS, o calendário de vencimentos e o risco de exclusão do Simples Nacional — com o cálculo de multa e juros de cada mês em atraso e um passo a passo para regularizar.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## A dor (validada — 6 perguntas)
 
 1. **Quem sente:** o microempreendedor individual (MEI) — são **11 milhões+ de MEIs ativos** no Brasil; **3,62 milhões** com dívida ativa.
