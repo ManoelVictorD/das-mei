@@ -25,6 +25,24 @@ const axeSource = readFileSync(
   join(raiz, CFG.toolsDir || ".", "node_modules", "axe-core", "axe.min.js"), "utf8");
 
 const args = process.argv.slice(2);
+// Data fixa do QA visual (correcao de raiz registrada na auditoria
+// 22:40 de 20/12): a tela e relativa a hoje (competencia do mes,
+// dias de atraso, vencimentos), entao sem fixar a data a baseline
+// reprova a cada virada de dia sem regressao real. A data fixa e a
+// da baseline versionada (regenerada em 21/12/2026); ao regenerar a
+// baseline, atualizar as duas juntas.
+const DATA_FIXA_QA = "2026-12-21T12:00:00Z";
+async function fixarData(page) {
+  await page.addInitScript((iso) => {
+    const RealDate = Date;
+    const fixa = new RealDate(iso).getTime();
+    class DataFixa extends RealDate {
+      constructor(...a) { super(...(a.length ? a : [fixa])); }
+      static now() { return fixa; }
+    }
+    window.Date = DataFixa;
+  }, DATA_FIXA_QA);
+}
 const outDir = args.includes("--out") ? args[args.indexOf("--out") + 1] : null;
 if (outDir) mkdirSync(outDir, { recursive: true });
 
@@ -128,6 +146,7 @@ try {
       deviceScaleFactor: 1, colorScheme: "light", reducedMotion: "reduce", bypassCSP: true,
     });
     const page = await contexto.newPage();
+    await fixarData(page);
     const mensagens = [];
     page.on("console", (msg) => mensagens.push(`console ${msg.type()}: ${msg.text()}`));
     page.on("pageerror", (err) => mensagens.push(`pageerror: ${err.message}`));
@@ -208,6 +227,7 @@ try {
 
   // Estados da interface (página separada).
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, bypassCSP: true });
+  await fixarData(page);
   await mockApi(page);
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.waitForFunction(
