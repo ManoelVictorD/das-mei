@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   db,
+  DEFAULT_SETTINGS,
   getSettings,
   logHistory,
   markMonthPaid,
@@ -22,7 +23,7 @@ import { Calendario } from './pages/Calendario';
 import { Regularizar } from './pages/Regularizar';
 import { Historico } from './pages/Historico';
 import { Configuracoes } from './pages/Configuracoes';
-import { Button, EstadoCarregando } from './components/ui';
+import { Button } from './components/ui';
 
 type Tab = 'painel' | 'meses' | 'calendario' | 'regularizar' | 'historico' | 'configuracoes';
 
@@ -56,11 +57,21 @@ export default function App() {
     void getSettings();
   }, []);
 
-  const effectiveSettings: SettingsRecord | null = settingsRow ?? null;
+  // Estado inicial pré-renderizado (CLS, AUD-04 21/12/2026): enquanto o
+  // IndexedDB responde, o painel nasce com as configurações padrão (as
+  // mesmas que getSettings grava na primeira abertura) em vez de um
+  // bloco de carregamento curto. Antes, o rodapé nascia visível e era
+  // empurrado para fora da tela quando o painel montava (CLS 0,116 no
+  // desktop, 0,223 no tablet e 0,409 no mobile). Quando a linha real
+  // chega, só os valores trocam, sem salto de layout.
+  const effectiveSettings: SettingsRecord = settingsRow ?? {
+    id: 1,
+    ...DEFAULT_SETTINGS,
+    updatedAt: 0,
+  };
 
   /** Valor do DAS de um ano, respeitando a correção manual do usuário. */
   function valorDas(ano: number): number {
-    if (!effectiveSettings) return dasMensalCents('servicos', ano);
     return (
       effectiveSettings.dasOverrideCents[String(ano)] ??
       dasMensalCents(effectiveSettings.atividade, ano)
@@ -68,7 +79,6 @@ export default function App() {
   }
 
   const meses: MesResumo[] = useMemo(() => {
-    if (!effectiveSettings) return [];
     const params = {
       multaDiaria: effectiveSettings.multaDiaria,
       multaTeto: effectiveSettings.multaTeto,
@@ -176,7 +186,7 @@ export default function App() {
             {seedMsg}
           </p>
         ) : null}
-        {tab === 'painel' && effectiveSettings ? (
+        {tab === 'painel' ? (
           <Painel
             meses={meses}
             atividade={effectiveSettings.atividade}
@@ -187,7 +197,7 @@ export default function App() {
             onIrParaMeses={() => setTab('meses')}
           />
         ) : null}
-        {tab === 'meses' && effectiveSettings ? (
+        {tab === 'meses' ? (
           <MeusDas
             meses={meses}
             valorDas={valorDas}
@@ -196,24 +206,23 @@ export default function App() {
             onExcluir={(c) => void handleExcluir(c)}
           />
         ) : null}
-        {tab === 'calendario' && effectiveSettings ? (
+        {tab === 'calendario' ? (
           <Calendario
             atividade={effectiveSettings.atividade}
             registros={registros}
             onMarcarPago={(c) => void handleMarcarPago(c)}
           />
         ) : null}
-        {tab === 'regularizar' && effectiveSettings ? (
+        {tab === 'regularizar' ? (
           <Regularizar
             feitos={effectiveSettings.checklistFeitos}
             onToggle={(id, feito) => void handleChecklist(id, feito)}
           />
         ) : null}
         {tab === 'historico' ? <Historico registros={history} /> : null}
-        {tab === 'configuracoes' && effectiveSettings ? (
+        {tab === 'configuracoes' ? (
           <Configuracoes settings={effectiveSettings} />
         ) : null}
-        {!effectiveSettings ? <EstadoCarregando /> : null}
       </main>
 
       <footer className="mx-auto max-w-6xl px-4 pb-8">

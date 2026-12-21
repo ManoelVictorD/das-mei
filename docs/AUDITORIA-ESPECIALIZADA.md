@@ -74,3 +74,37 @@ mantidos e re-verificados contra o estado atual.
 | AUD-07 Full-stack/contratos | PASSA | Nenhum contrato alterado nesta passada; suíte do repo verde no CI do HEAD resultante. |
 | AUD-08 Arsenal aplicado | PASSA | Classes novas da baseline aplicadas integralmente: matriz CodeQL por linguagem, workflow ativo e padrão anti-race do arsenal. |
 | AUD-09 Cético independente | PASSA | Re-verificação independente: HEAD relido antes do push, CI no HEAD resultante e alertas não-Scorecard conferidos após a publicação. |
+
+## Auditoria especializada 2026-12-21 — Frente H (AUD-04, CLS)
+
+Base auditada: HEAD `b33b78a` (relido ao vivo antes do push). Interface
+real servida nas Pages: build Vite (`dist`, workflow `pages.yml`);
+medição local sobre o build de produção gerado da fonte. CLS
+confirmado localmente (Chromium headless, 3 repetições por largura):
+desktop 1440 = 0,116, tablet 768 = 0,223, mobile 390 = 0,409 (Pages:
+0,124/0,223/0,411). Causa: enquanto o IndexedDB respondia, só um bloco
+curto de carregamento ocupava o conteúdo e o rodapé nascia visível;
+quando o painel montava, o rodapé era empurrado para fora da tela.
+Correção na fonte (`src/App.tsx`): estado inicial pré-renderizado com
+as configurações padrão (`DEFAULT_SETTINGS`, as mesmas gravadas na
+primeira abertura) até a linha real chegar; só os valores trocam, sem
+salto. Identidade pine/honey preservada.
+
+Re-medição local depois da correção, sobre novo build (3 repetições):
+CLS 0,0001 em 1440, 0,0003 em 768 e 0,0005 em 390 (restante é a troca
+de fonte do título, 2px), overflow horizontal 0, console limpo,
+screenshots 1440/768/390 olhados sem sobreposição nem corte.
+Regressão nomeada: describe `CLS: estado inicial pré-renderizado
+(AUD-04, 21/12/2026)` em `tests/estados-ui.test.tsx`.
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA | Identidade pine/honey e painel preservados; screenshot conferido. |
+| AUD-02 Layout visual | PASSA | Screenshots 1440/768/390 olhados, overflow 0, sem sobreposição/corte. |
+| AUD-03 UX/responsivo | PASSA | Painel utilizável de imediato nos 3 tamanhos, sem espera pelo IndexedDB. |
+| AUD-04 Acessibilidade/performance | PASSA | CLS 0,116/0,223/0,409 antes; 0,0001/0,0003/0,0005 depois. |
+| AUD-05 Front-end/console | PASSA | Console limpo na re-medição; build de produção gerado da fonte. |
+| AUD-06 Back-end/segurança | PASSA | Sem mudança de dado, cálculo ou persistência; padrão já existente reutilizado. |
+| AUD-07 Full-stack/contratos | PASSA | Fluxo painel/meses inalterado; testes de estados verdes (5/5). |
+| AUD-08 Arsenal aplicado | PASSA | Estado inicial pré-renderizado aplicado na fonte, com regressão nomeada. |
+| AUD-09 Cético independente | PASSA | Re-medição do zero sobre build novo, 3 repetições, fonte do shift (rodapé) conferida. |

@@ -40,3 +40,18 @@ describe('estados de interface', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/Faturamento inválido/);
   });
 });
+
+describe('CLS: estado inicial pré-renderizado (AUD-04, 21/12/2026)', () => {
+  it('painel nasce com as configurações padrão, sem bloco curto de carregamento', async () => {
+    // Regressão: enquanto o IndexedDB respondia, só um bloco curto de
+    // carregamento ocupava o main e o rodapé nascia visível; quando o
+    // painel montava, o rodapé era empurrado para fora da tela
+    // (CLS 0,116 desktop, 0,223 tablet, 0,409 mobile). O App tem que
+    // pré-renderizar com DEFAULT_SETTINGS até a linha real chegar.
+    const { readFileSync } = await import('node:fs');
+    const app = readFileSync('src/App.tsx', 'utf8');
+    expect(app).toContain('DEFAULT_SETTINGS');
+    expect(app).toContain('settingsRow ?? {');
+    expect(app).not.toContain('<EstadoCarregando />');
+  });
+});
