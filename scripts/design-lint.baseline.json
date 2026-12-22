@@ -1,0 +1,27 @@
+{
+  "criterio": "A160 design-lint ratchet",
+  "nota": "Valores crus existentes na adocao. Falha se aumentar ou surgir valor novo fora desta baseline. Baixar a baseline ao migrar para token: node scripts/design-lint.mjs --update-baseline",
+  "total": 26,
+  "entradas": {
+    "elevacao-a11y.css|cor|#111827": 1,
+    "elevacao-a11y.css|cor|#fff": 1,
+    "elevacao-a11y.css|espaco|-9999px": 1,
+    "elevacao-a11y.css|espaco|1rem": 1,
+    "elevacao-a11y.css|espaco|6rem": 1,
+    "index.html|cor|#065f46": 1,
+    "index.html|espaco|2rem": 1,
+    "index.html|tipografia|font-family:sans-serif": 1,
+    "src/components/RiskGauge.tsx|cor|#052e22": 3,
+    "src/components/RiskGauge.tsx|cor|#059669": 2,
+    "src/components/RiskGauge.tsx|cor|#64748b": 1,
+    "src/components/RiskGauge.tsx|cor|#dc2626": 1,
+    "src/components/RiskGauge.tsx|cor|#e2e8f0": 1,
+    "src/components/RiskGauge.tsx|cor|#ea580c": 1,
+    "src/components/RiskGauge.tsx|cor|#ecfdf5": 1,
+    "src/components/RiskGauge.tsx|cor|#f59e0b": 1,
+    "src/index.css|cor|#065f46": 1,
+    "src/index.css|cor|#ecfdf5": 1,
+    "src/index.css|cor|#f59e0b": 1,
+    "src/index.css|cor|rgb(": 4
+  }
+}
