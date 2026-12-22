@@ -8,6 +8,14 @@
 //      [--update-baseline]  (só com revisão visual registrada na matriz)
 // Budgets/baseline: scripts/elevacao-ui.json (medido na elevação + margem;
 // régua só sobe com revisão registrada — ratchet A81).
+// Data congelada (22/12/2026): a UI renderiza conteúdo dependente da data
+// (hojeUtc, dias de atraso do DAS, seed de exemplo relativo ao mês), então
+// sem congelar o relógio a baseline "defasa" a cada virada de dia e o diff
+// estoura o teto sem nenhuma mudança de UI (provado: baseline de 21/12,
+// CI verde em 21/12, diff 2,536% em 22/12 com UI intocada). O relógio da
+// página é fixado em cfg.dataCongelada (data da baseline vigente); ao
+// regenerar a baseline com --update-baseline, atualizar dataCongelada para
+// a data da nova baseline na mesma revisão. Teto de diff inalterado.
 import { execSync } from "node:child_process";
 import { createServer } from "node:http";
 import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -93,6 +101,19 @@ const browser = await chromium.launch({
 let falhas = 0;
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, colorScheme: "light", reducedMotion: "reduce", bypassCSP: true });
+  // Determinismo de data: congela Date/Date.now na página (antes de qualquer
+  // script do app) na data da baseline vigente — ver cabeçalho. Só o relógio
+  // de parede é fixado; timers e renderização seguem normais.
+  const dataCongelada = cfg.dataCongelada || "2026-12-21T12:00:00.000Z";
+  await page.addInitScript((iso) => {
+    const fixo = new Date(iso).getTime();
+    const DateReal = Date;
+    class DateCongelada extends DateReal {
+      constructor(...args) { super(...(args.length ? args : [fixo])); }
+      static now() { return fixo; }
+    }
+    window.Date = DateCongelada;
+  }, dataCongelada);
   let bytes = 0;
   page.on("response", async (response) => { try { bytes += (await response.body()).length; } catch { /* corpo indisponível */ } });
   const t0 = Date.now();
