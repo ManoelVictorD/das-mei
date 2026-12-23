@@ -99,3 +99,34 @@ html {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ESP-16 (2026-12-23): modo de cores forcadas do sistema. Estado,
+   foco e selecao nunca dependem so de cor de fundo ou sombra:
+   borda, contorno e estilo de linha em cores do sistema. */
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  a { color: LinkText; }
+  button, input, select, textarea {
+    border: 1px solid ButtonText; color: ButtonText; background: Canvas;
+  }
+  button:disabled, input:disabled, select:disabled {
+    color: GrayText; border-color: GrayText;
+  }
+  .card-3d,
+  .pulse-ok,
+  [role="alert"],
+  [role="status"],
+  [role="progressbar"] {
+    border: 1px solid CanvasText; color: CanvasText; background: Canvas;
+    forced-color-adjust: auto;
+  }
+  [role="tab"][aria-selected="true"] { outline: 2px solid Highlight; color: Highlight; }
+  [aria-pressed="true"] { outline: 2px solid Highlight; }
+  [role="alert"] { border-style: dashed; }
+  .gauge-arc { stroke: Highlight; }
+  .gauge-needle { stroke: CanvasText; }
+  [aria-current], [aria-selected="true"], [aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+  svg, canvas { forced-color-adjust: auto; }
+}
