@@ -6,7 +6,8 @@ vencimentos, cálculo de multa e juros por mês em atraso e risco de exclusão
 do Simples Nacional, com passo a passo de regularização. Interface React
 em `src/`, regras em `src/lib/taxRules.ts` e `src/lib/dasCalc.ts`, dados
 locais em IndexedDB via Dexie (`src/db/db.ts`). Publicado pelo GitHub Pages
-(workflow `pages.yml`); nenhum dado do MEI sai do aparelho.
+(workflow `pages.yml`) em https://manoelvictord.github.io/das-mei/ , a mesma
+URL vigiada pelo `uptime.yml`; nenhum dado do MEI sai do aparelho.
 
 ## Subida
 1. Na raiz de `das-mei`: `npm ci && npm test && npm run typecheck && npm run lint`
