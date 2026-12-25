@@ -270,9 +270,17 @@ jobs:
           CHROME_PATH: /usr/bin/google-chrome
         run: npm run test:ui-elevacao
       - name: QA visual 3 viewports + axe + baseline + console zero + estados (A94-A96)
+        if: ${{ !cancelled() }}
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: node scripts/qa-visual.mjs
+      - name: Publicar capturas visuais atuais para revisão
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: visual-actual-das-mei
+          path: visual-actual
+          if-no-files-found: ignore
 
   codeql:
     name: CodeQL (security-extended)

@@ -41,3 +41,6 @@ coverage/
 
 # PWA / cache local de dev
 *.tsbuildinfo
+
+# Capturas visuais atuais do QA (artifact do CI, nunca versionar)
+visual-actual/
