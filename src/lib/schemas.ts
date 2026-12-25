@@ -17,7 +17,7 @@ export const MAX_TEXT_LENGTH = 120;
 export const competenciaSchema = z
   .string({ error: 'Informe a competência (AAAA-MM).' })
   .trim()
-  .refine((v) => parseCompetenciaKey(v) !== null, 'Competência inválida — use o formato AAAA-MM, ex.: 2026-11.')
+  .refine((v) => parseCompetenciaKey(v) !== null, 'Competência inválida, use o formato AAAA-MM, ex.: 2026-11.')
   .refine((v) => {
     const p = parseCompetenciaKey(v);
     if (!p) return false;

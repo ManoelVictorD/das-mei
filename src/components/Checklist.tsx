@@ -23,7 +23,7 @@ export const CHECKLIST_ITEMS: ChecklistItem[] = [
     id: 'portal',
     titulo: 'Emita as guias em atraso no Portal do Simples Nacional (PGMEI)',
     detalhe:
-      'A guia oficial é emitida no PGMEI, com login gov.br. O valor exato (com a Selic) só sai lá — a estimativa deste app é para planejar, não para pagar.',
+      'A guia oficial é emitida no PGMEI, com login gov.br. O valor exato (com a Selic) só sai lá, a estimativa deste app é para planejar, não para pagar.',
     link: { rotulo: 'Abrir o Portal do Simples Nacional', href: 'https://www8.receita.fazenda.gov.br/simplesnacional/' },
   },
   {
@@ -37,13 +37,13 @@ export const CHECKLIST_ITEMS: ChecklistItem[] = [
     id: 'dasn',
     titulo: 'Entregue a DASN em atraso, se houver',
     detalhe:
-      'A Declaração Anual do MEI (DASN-SIMEI) vence em 31 de maio. Atraso na DASN também gera multa — e a declaração em dia é condição para continuar no Simples.',
+      'A Declaração Anual do MEI (DASN-SIMEI) vence em 31 de maio. Atraso na DASN também gera multa, e a declaração em dia é condição para continuar no Simples.',
   },
   {
     id: 'faturamento',
     titulo: 'Confira o faturamento anual',
     detalhe:
-      'Em 2026 o limite é R$ 81.000 por ano (tolerância até R$ 97.200, com recolhimento da diferença). Acima disso, o desenquadramento é obrigatório — informe o faturamento em Configurações para o app avisar.',
+      'Em 2026 o limite é R$ 81.000 por ano (tolerância até R$ 97.200, com recolhimento da diferença). Acima disso, o desenquadramento é obrigatório, informe o faturamento em Configurações para o app avisar.',
   },
   {
     id: 'debito-automatico',

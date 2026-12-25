@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: {
         background_color: '#ECFDF5',
         description:
-          'DAS do MEI em dia — situação, vencimentos e risco de exclusão do Simples Nacional, offline, em pt-BR.',
+          'DAS do MEI em dia: situação, vencimentos e risco de exclusão do Simples Nacional, offline, em pt-BR.',
         display: 'standalone',
         icons: [
           {

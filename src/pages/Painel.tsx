@@ -46,7 +46,7 @@ export function Painel({
         <p className="font-display mt-2 text-3xl font-extrabold sm:text-4xl">{formatData(proximo.vencimento)}</p>
         <p className="mt-2 text-sm text-emerald-100">
           {proximo.diasRestantes === 0
-            ? 'Vence hoje — pague agora para não gerar multa.'
+            ? 'Vence hoje, pague agora para não gerar multa.'
             : proximo.diasRestantes === 1
               ? 'Falta 1 dia para o vencimento.'
               : `Faltam ${proximo.diasRestantes} dias para o vencimento.`}{' '}
@@ -64,7 +64,7 @@ export function Painel({
       <div className="grid gap-5 lg:grid-cols-5">
         {/* Medidor de risco */}
         <Card className="lg:col-span-3">
-          <SectionTitle sub="Tempo de atraso, valor em aberto e faturamento anual — calculado só com os seus dados locais.">
+          <SectionTitle sub="Tempo de atraso, valor em aberto e faturamento anual, calculado só com os seus dados locais.">
             Risco de exclusão do Simples Nacional
           </SectionTitle>
           <RiskGauge score={risco.score} nivel={risco.nivel} motivos={risco.motivos} />
@@ -98,7 +98,7 @@ export function Painel({
           <div className="mt-5">
             <HonestNote>
               Os valores com multa e juros são ESTIMATIVAS. Os juros oficiais usam a Selic
-              acumulada — o valor exato só sai na guia oficial do Portal do Simples Nacional
+              acumulada, o valor exato só sai na guia oficial do Portal do Simples Nacional
               (PGMEI).
             </HonestNote>
           </div>
@@ -108,7 +108,7 @@ export function Painel({
       {/* Meses mais urgentes */}
       {urgentes.length > 0 ? (
         <Card>
-          <SectionTitle sub="Os atrasos mais antigos primeiro — regularizar estes reduz o risco mais rápido.">
+          <SectionTitle sub="Os atrasos mais antigos primeiro, regularizar estes reduz o risco mais rápido.">
             Mais urgentes
           </SectionTitle>
           <ul className="space-y-2">
@@ -131,7 +131,7 @@ export function Painel({
 
       {meses.length === 0 ? (
         <Card>
-          <SectionTitle sub="Comece registrando os seus meses de DAS — ou carregue o exemplo para ver o app funcionando.">
+          <SectionTitle sub="Comece registrando os seus meses de DAS, ou carregue o exemplo para ver o app funcionando.">
             Como começar
           </SectionTitle>
           <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-700">
@@ -144,8 +144,7 @@ export function Painel({
               valor;pago).
             </li>
             <li>
-              O painel mostra o próximo vencimento, o total em aberto e o risco de exclusão —
-              tudo offline, só no seu aparelho.
+              O painel mostra o próximo vencimento, o total em aberto e o risco de exclusão, tudo offline, só no seu aparelho.
             </li>
           </ol>
           <div className="mt-4">

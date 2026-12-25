@@ -92,7 +92,7 @@ export function MeusDas({
   return (
     <div className="space-y-5">
       <Card>
-        <SectionTitle sub="Informe a situação de cada mês — o app calcula o resto. O valor é preenchido com o DAS oficial da sua atividade.">
+        <SectionTitle sub="Informe a situação de cada mês, o app calcula o resto. O valor é preenchido com o DAS oficial da sua atividade.">
           Registrar um mês de DAS
         </SectionTitle>
         <MonthForm anoSugerido={anoSugerido} valorDas={valorDas} onAdd={handleAdd} />
@@ -100,7 +100,7 @@ export function MeusDas({
           <HonestNote>
             Este app NÃO consulta o Portal do Simples Nacional (que exige login gov.br). Ele
             trabalha com os dados que você informa + as regras e o calendário oficiais. O valor
-            está no acompanhamento, no cálculo e no alerta — não na consulta ao governo.
+            está no acompanhamento, no cálculo e no alerta, não na consulta ao governo.
           </HonestNote>
         </div>
       </Card>
@@ -112,7 +112,7 @@ export function MeusDas({
         <MonthsTable meses={meses} onMarcarPago={onMarcarPago} onDesfazerPago={onDesfazerPago} onExcluir={onExcluir} />
         <p className="mt-3 text-xs text-ink-400">
           Os encargos usam os parâmetros de Configurações (multa de 0,33% ao dia, teto de 20%,
-          juros de aprox. 1% ao mês). Valores em centavos inteiros — sem erro de arredondamento.
+          juros de aprox. 1% ao mês). Valores em centavos inteiros, sem erro de arredondamento.
         </p>
       </Card>
 
@@ -147,7 +147,7 @@ export function MeusDas({
               {csvPendente.conflitos.some((c) => c.existentePago)
                 ? ', inclusive mês já pago mudando de status'
                 : ''}
-              . Nada foi gravado ainda — escolha:
+              . Nada foi gravado ainda, escolha:
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Button

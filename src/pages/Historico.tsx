@@ -10,12 +10,12 @@ export function Historico({ registros }: { registros: HistoryRecord[] }) {
   const ordenados = [...registros].sort((a, b) => b.createdAt - a.createdAt);
   return (
     <Card>
-      <SectionTitle sub="Tudo o que você fez no app, em ordem — só no seu aparelho, nada vai para servidor nenhum.">
+      <SectionTitle sub="Tudo o que você fez no app, em ordem, só no seu aparelho, nada vai para servidor nenhum.">
         Histórico local
       </SectionTitle>
       {ordenados.length === 0 ? (
         <p className="rounded-xl bg-pine-50 px-4 py-6 text-center text-sm text-ink-500">
-          Nada registrado ainda. Registre um mês, marque um pagamento ou importe um CSV — tudo
+          Nada registrado ainda. Registre um mês, marque um pagamento ou importe um CSV, tudo
           aparece aqui.
         </p>
       ) : (

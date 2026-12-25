@@ -46,7 +46,7 @@ export function RiskGauge({ score, nivel, motivos }: { score: number; nivel: Niv
         viewBox="0 0 200 118"
         className="w-full max-w-[320px]"
         role="img"
-        aria-label={`Medidor de risco: ${score} de 100 — ${NIVEL_RISCO_LABEL[nivel]}`}
+        aria-label={`Medidor de risco: ${score} de 100, ${NIVEL_RISCO_LABEL[nivel]}`}
       >
         {/* Trilha de fundo */}
         <path d={arcPath(180, 0, R)} fill="none" stroke="#E2E8F0" strokeWidth="14" strokeLinecap="round" />

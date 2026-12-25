@@ -22,7 +22,7 @@ export function Calendario({
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <SectionTitle sub="O DAS vence todo dia 20 do mês seguinte à competência. Se o dia 20 cair no fim de semana, o vencimento vai para a segunda-feira.">
-            Calendário de vencimentos — {ano}
+            Calendário de vencimentos, {ano}
           </SectionTitle>
           <div className="flex gap-2" role="group" aria-label="Escolher o ano">
             <Button variant="ghost" onClick={() => setAno((a) => a - 1)} ariaLabel="Ano anterior">
@@ -38,7 +38,7 @@ export function Calendario({
           <HonestNote>
             Feriados municipais, estaduais e nacionais NÃO são considerados neste calendário
             (eles variam por cidade). Se o dia 20 cair num feriado, o vencimento oficial vai
-            para o próximo dia útil — confirme a data exata no Portal do Simples Nacional.
+            para o próximo dia útil, confirme a data exata no Portal do Simples Nacional.
           </HonestNote>
         </div>
       </Card>
@@ -58,7 +58,7 @@ export function Calendario({
           </li>
           <li>
             <strong className="text-ink-900">Setembro:</strong> é o mês em que a Receita Federal
-            costuma notificar os MEIs com débitos — quem não regulariza no prazo pode ser
+            costuma notificar os MEIs com débitos, quem não regulariza no prazo pode ser
             excluído do Simples Nacional.
           </li>
         </ul>

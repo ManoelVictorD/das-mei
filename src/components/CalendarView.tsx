@@ -74,7 +74,7 @@ export function CalendarView({
               role="listitem"
               onClick={() => setSelecionada(m.competencia)}
               aria-pressed={isSelecionado}
-              aria-label={`${formatCompetenciaLongo(m.competencia)} — vence ${formatData(m.vencimento)} — ${rotuloDoStatus(status)}`}
+              aria-label={`${formatCompetenciaLongo(m.competencia)}, vence ${formatData(m.vencimento)}, ${rotuloDoStatus(status)}`}
               className={`card-3d rounded-2xl border p-3 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-pine-800 ${
                 isSelecionado
                   ? 'border-pine-800 bg-pine-50 ring-2 ring-pine-800/40'
@@ -128,7 +128,7 @@ export function CalendarView({
               <dd className="font-bold text-ink-900">
                 {resumoSelecionado.status === 'atrasado'
                   ? `${diasAtraso(resumoSelecionado.vencimento, hoje)} dias`
-                  : '—'}
+                  : '-'}
               </dd>
             </div>
           </dl>
@@ -159,7 +159,7 @@ export function CalendarView({
                 <HonestNote>
                   Estimativa: a multa segue a regra oficial (0,33% ao dia, teto de 20%), mas os
                   juros oficiais usam a Selic acumulada. O valor exato só sai no Portal do
-                  Simples Nacional (PGMEI). Pague pela guia oficial — nunca por boleto ou Pix
+                  Simples Nacional (PGMEI). Pague pela guia oficial, nunca por boleto ou Pix
                   recebido por mensagem.
                 </HonestNote>
               </div>
@@ -174,7 +174,7 @@ export function CalendarView({
             </button>
           ) : (
             <p className="mt-4 text-sm font-bold text-pine-700">
-              Pago em {resumoSelecionado.pagoEm ? formatData(resumoSelecionado.pagoEm) : '—'}. Guarde o comprovante.
+              Pago em {resumoSelecionado.pagoEm ? formatData(resumoSelecionado.pagoEm) : '-'}. Guarde o comprovante.
             </p>
           )}
         </div>

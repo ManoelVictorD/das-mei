@@ -109,7 +109,7 @@ export default function App() {
     setSeedMsg(
       carregou
         ? 'Exemplo carregado: mês retrasado em atraso, mês passado pago, mês corrente a vencer.'
-        : 'Você já tem meses registrados — o exemplo só carrega no app vazio.',
+        : 'Você já tem meses registrados, o exemplo só carrega no app vazio.',
     );
     setTab('meses');
   }
@@ -153,7 +153,7 @@ export default function App() {
               DAS do MEI <span className="text-pine-600">em dia</span>
             </h1>
             <p className="text-sm text-ink-500">
-              Situação do DAS, vencimentos e risco de exclusão do Simples Nacional — offline.
+              Situação do DAS, vencimentos e risco de exclusão do Simples Nacional, offline.
             </p>
           </div>
           <span className="pulse-ok inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-extrabold uppercase text-emerald-900">
@@ -233,7 +233,7 @@ export default function App() {
             estimados e alerta sobre o risco de exclusão, a partir dos dados que você informa e
             das regras oficiais. Ele <strong>não consulta</strong> o Portal do Simples Nacional
             (que exige login gov.br) e <strong>não emite guia</strong>. Pague sempre pela guia
-            oficial no Portal do Simples Nacional — nunca por boleto ou Pix recebido por mensagem.
+            oficial no Portal do Simples Nacional, nunca por boleto ou Pix recebido por mensagem.
             Regras tributárias versão 2026.1, verificadas em 2026-12-07. Em dúvida, fale com o seu
             contador.
           </p>

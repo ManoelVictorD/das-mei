@@ -31,7 +31,7 @@ export function MonthsTable({
   if (meses.length === 0) {
     return (
       <EstadoVazio>
-        Nenhum mês registrado ainda. Registre o primeiro mês acima — ou carregue o exemplo no
+        Nenhum mês registrado ainda. Registre o primeiro mês acima, ou carregue o exemplo no
         painel para ver o app funcionando.
       </EstadoVazio>
     );
@@ -57,7 +57,7 @@ export function MonthsTable({
               <td className="py-3 pr-2 text-ink-700">{formatData(m.vencimento)}</td>
               <td className="py-3 pr-2 text-ink-700">{formatBRL(m.dasCents)}</td>
               <td className="py-3 pr-2 text-ink-700">
-                {m.encargos ? formatBRL(m.encargos.multaCents + m.encargos.jurosCents) : '—'}
+                {m.encargos ? formatBRL(m.encargos.multaCents + m.encargos.jurosCents) : '-'}
               </td>
               <td className="py-3 pr-2 font-bold text-ink-900">
                 {m.encargos ? formatBRL(m.encargos.totalCents) : formatBRL(m.dasCents)}

@@ -43,7 +43,7 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
     const multaTeto = Number(tetoTexto.replace(',', '.')) / 100;
     const jurosMensal = Number(jurosTexto.replace(',', '.')) / 100;
     if (faturamentoTexto.trim() !== '' && faturamentoCents === null) {
-      setErro('Faturamento inválido — use o formato 81000,00.');
+      setErro('Faturamento inválido, use o formato 81000,00.');
       return;
     }
     if (dasAnoCents === null) {
@@ -149,7 +149,7 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
               ))}
             </select>
           </Field>
-          <Field label="Faturamento anual (R$) — opcional" hint="Em 2026 o limite do MEI é R$ 81.000 por ano. Informe para o app avisar se você passar do limite.">
+          <Field label="Faturamento anual (R$), opcional" hint="Em 2026 o limite do MEI é R$ 81.000 por ano. Informe para o app avisar se você passar do limite.">
             <input
               className={inputClass}
               inputMode="decimal"
@@ -195,7 +195,7 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
                 aria-label="Teto da multa em porcentagem"
               />
             </Field>
-            <Field label="Juros ao mês (%)" hint="Aproximação: 1% ao mês. O oficial usa a Selic acumulada — veja o aviso no painel.">
+            <Field label="Juros ao mês (%)" hint="Aproximação: 1% ao mês. O oficial usa a Selic acumulada, veja o aviso no painel.">
               <input
                 className={inputClass}
                 inputMode="decimal"
@@ -307,7 +307,7 @@ export function Configuracoes({ settings }: { settings: SettingsRecord }) {
         <div className="mt-4">
           <HonestNote>
             O app não consulta o Portal do Simples Nacional e não emite guia. Para pagar, use
-            sempre o PGMEI no Portal do Simples Nacional, com login gov.br — nunca pague boleto
+            sempre o PGMEI no Portal do Simples Nacional, com login gov.br, nunca pague boleto
             ou Pix recebido por mensagem.
           </HonestNote>
         </div>

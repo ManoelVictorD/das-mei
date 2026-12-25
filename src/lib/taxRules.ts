@@ -37,7 +37,7 @@ export const ATIVIDADE_DESCRICAO: Record<Atividade, string> = {
   servicos: 'INSS (5% do salário mínimo) + R$ 5,00 de ISS',
   'comercio-servicos': 'INSS (5% do salário mínimo) + R$ 1,00 de ICMS + R$ 5,00 de ISS',
   caminhoneiro:
-    'INSS de 12% do salário mínimo + ICMS/ISS da atividade — o valor varia por tipo de carga e destino; confirme no Portal do Simples Nacional',
+    'INSS de 12% do salário mínimo + ICMS/ISS da atividade, o valor varia por tipo de carga e destino; confirme no Portal do Simples Nacional',
 };
 
 /** Valores mensais do DAS em centavos, por ano e por atividade. */
@@ -58,7 +58,7 @@ export const DAS_TABLES: DasTable[] = [
       'comercio-servicos': 8_705,
       caminhoneiro: 19_552,
     },
-    fonte: 'Receita Federal — salário mínimo R$ 1.621,00 (Decreto 12.797/2025); valores por atividade confirmados em Nubank, Serasa, Mercado Pago e Nith em 2026-12-07.',
+    fonte: 'Receita Federal, salário mínimo R$ 1.621,00 (Decreto 12.797/2025); valores por atividade confirmados em Nubank, Serasa, Mercado Pago e Nith em 2026-12-07.',
   },
   {
     ano: 2025,
@@ -69,7 +69,7 @@ export const DAS_TABLES: DasTable[] = [
       'comercio-servicos': 8_190,
       caminhoneiro: 18_316,
     },
-    fonte: 'Receita Federal — salário mínimo R$ 1.518,00 em 2025; INSS de 5% = R$ 75,90 + ICMS R$ 1,00 / ISS R$ 5,00.',
+    fonte: 'Receita Federal, salário mínimo R$ 1.518,00 em 2025; INSS de 5% = R$ 75,90 + ICMS R$ 1,00 / ISS R$ 5,00.',
   },
 ];
 
@@ -120,19 +120,19 @@ export const FATURAMENTO_LIMITES: FaturamentoLimite[] = [
     ano: 2026,
     limiteCents: 8_100_000,
     toleranciaCents: 9_720_000,
-    fonte: 'Lei Complementar 123/2006 — limite de R$ 81.000/ano; tolerância de 20% (R$ 97.200).',
+    fonte: 'Lei Complementar 123/2006, limite de R$ 81.000/ano; tolerância de 20% (R$ 97.200).',
   },
   {
     ano: 2027,
     limiteCents: 11_000_000,
     toleranciaCents: 13_200_000,
-    fonte: 'Lei Complementar 238/2026 — limite elevado para R$ 110.000/ano a partir de 2027.',
+    fonte: 'Lei Complementar 238/2026, limite elevado para R$ 110.000/ano a partir de 2027.',
   },
   {
     ano: 2028,
     limiteCents: 14_000_000,
     toleranciaCents: 16_800_000,
-    fonte: 'Lei Complementar 238/2026 — limite elevado para R$ 140.000/ano a partir de 2028.',
+    fonte: 'Lei Complementar 238/2026, limite elevado para R$ 140.000/ano a partir de 2028.',
   },
 ];
 

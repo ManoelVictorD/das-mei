@@ -71,7 +71,7 @@ export function MonthForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Competência (AAAA-MM)" hint={`Ex.: ${anoSugerido}-11 — o mês a que o DAS se refere.`}>
+        <Field label="Competência (AAAA-MM)" hint={`Ex.: ${anoSugerido}-11, o mês a que o DAS se refere.`}>
           <input
             className={inputClass}
             inputMode="numeric"
