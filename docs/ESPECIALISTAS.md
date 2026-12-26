@@ -98,3 +98,23 @@ aprovada e não foram usadas.
 ## ESP-20 Observabilidade e incidente: veredito 2026-12-23
 
 Reprovado e corrigido na mesma passada (frente RUNBOOK-A, 2026-12-23 16:30 -03): o `docs/RUNBOOK.md` era texto genérico idêntico entre repositórios (400 bytes, 4 itens), sem subida, saúde, comandos nem contatos do próprio serviço. Reescrito específico da stack real de `das-mei` (2951 bytes) com sintomas, diagnóstico com comandos reais do repositório, mitigação, rollback, escalação e contato, subida, verificação de saúde e limiares do SLO vigente. Veredito após correção: PASSA, pendente apenas a conferência de CI do commit desta passada.
+
+## Passada ESP-08 a ESP-14 de 2026-12-26 (baseline A179)
+
+Revisão por tipo de mudança (ESP-12, SSDF PW.7): tabela do DAS,
+multa, juros ou risco de exclusão pede leitura humana contra a
+fonte datada e teste em dasCalc com valor em centavos; tela nova
+pede design-lint e conferência no celular; dependência pede
+auditoria. Automatizado no CI: eslint, design-lint, typecheck,
+cobertura vitest com piso, Semgrep, CodeQL, gitleaks, Trivy,
+scorecard, ZAP e SBOM. Triagem desta passada: orçamento sem
+consequência, corrigido; registro do art. 37 sem nomear IndexedDB,
+competências e faturamento, criado; faltava teste de transição da
+competência nos limiares, criado.
+
+Vereditos: ESP-08 N/A, PWA web, sem desktop Electron, apesar do
+molde em docs/DESKTOP.md. ESP-09 N/A, sem firmware nem dispositivo.
+ESP-10 PASSA, consequência em docs/SLO.md. ESP-11 N/A, PWA estático
+no Pages, sem servidor próprio para refletir origem. ESP-12 PASSA,
+decisão acima. ESP-13 PASSA, registro no PRIVACY.md. ESP-14 PASSA,
+teste de transição em-dia, vencendo, atrasado e pago.
