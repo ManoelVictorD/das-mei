@@ -31,7 +31,7 @@ describe('transição de estado da competência (ESP-14)', () => {
 
   it('pagar move para pago e o estado pago não volta a atrasado', () => {
     const aberto = resumirMes(
-      '2026-12',
+      '2026-11',
       'comercio-industria',
       null,
       new Date(2026, 11, 25),
@@ -39,7 +39,7 @@ describe('transição de estado da competência (ESP-14)', () => {
     expect(aberto?.status).toBe('atrasado');
     expect(aberto?.encargos).not.toBeNull();
     const pago = resumirMes(
-      '2026-12',
+      '2026-11',
       'comercio-industria',
       new Date(2026, 11, 26),
       new Date(2027, 2, 1),
